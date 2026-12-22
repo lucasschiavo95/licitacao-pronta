@@ -12,6 +12,17 @@ DISPUTAR, AVALIAR, DESCARTAR = "Disputar", "Avaliar", "Descartar"
 ESTRANHO = 5  # teto muito acima do custo costuma ser caixa cadastrada como unidade, ou outro produto
 
 
+def _sem_custo(teto, v):
+    """Sem o custo, o que dá para dizer é como o teto se compara à última venda pública da empresa."""
+    if not v:
+        return "Falta o custo deste produto no perfil do cliente."
+    d = teto / v["preco"] - 1
+    como = (f"{d:.0%} acima" if d >= 0.01 else f"{-d:.0%} abaixo" if d <= -0.01 else "igual")
+    onde = f"{v['municipio']}, {v['data'][5:7]}/{v['data'][:4]}" if v.get("municipio") and v.get("data") else "última venda"
+    s = f"Teto {como} {'ao' if como == 'igual' else 'do'} preço que a empresa já praticou: {reais(v['preco'])} ({onde})."
+    return s + (" A diferença é grande: confira se é o mesmo produto." if d > ESTRANHO - 1 or d < -0.8 else " Falta o custo para decidir.")
+
+
 def _item(x, cliente, base, compra):
     p = cliente.produto_de(normalizar(x["descricao"]))
     if not p:
@@ -29,7 +40,7 @@ def _item(x, cliente, base, compra):
     elif not n:
         s, motivo = "conferir", f"O PNCP não diz quantas unidades há em cada {normalizar(x['unidade']) or 'embalagem'}."
     elif margem is None:
-        s, motivo = "conferir", "Falta o custo deste produto no perfil do cliente."
+        s, motivo = "conferir", _sem_custo(teto, p.vendeu_por)
     elif teto > ESTRANHO * p.custo:
         s, motivo = "conferir", (f"O teto é {teto / p.custo:.0f} vezes o seu custo. Confira se a unidade é mesmo "
                                  "uma peça e se o produto é o mesmo.")
@@ -44,7 +55,7 @@ def _item(x, cliente, base, compra):
                 por_embalagem=n, unitario=x["unitario"] if not sigiloso else None, teto=teto, custo=p.custo,
                 margem=margem, total=(x["qtd"] or 0) * x["unitario"] if not sigiloso else None,
                 beneficio={1: "exclusivo ME/EPP", 3: "cota ME/EPP"}.get(x["beneficio"], ""),
-                situacao=s, motivo=motivo, ref=ref)
+                situacao=s, motivo=motivo, ref=ref, vendeu_por=(p.vendeu_por or {}).get("preco"))
 
 
 def _tentativas(c, cliente):
@@ -80,6 +91,10 @@ def _decidir(itens, uteis):
     if cabe:
         s = f"{len(cabe)} {'item cabe' if len(cabe) == 1 else 'itens cabem'} no seu preço."
         return (AVALIAR, s + " Mas faltam menos de 3 dias úteis.") if uteis < 3 else (DISPUTAR, s)
+    acima = [i for i in conferir if not i["custo"] and i["teto"] and i["vendeu_por"] and i["teto"] >= i["vendeu_por"]]
+    if acima and len(conferir) > 1:
+        return AVALIAR, (f"{len(acima)} de {len(itens)} itens têm teto igual ou acima do preço que a empresa já praticou. "
+                         "Falta o custo para decidir.")
     if conferir:
         return AVALIAR, (conferir[0]["motivo"] if len(conferir) == 1 or len({i["motivo"] for i in conferir}) == 1
                          else f"{len(conferir)} itens precisam de conferência.")

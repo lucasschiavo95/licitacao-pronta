@@ -47,14 +47,14 @@ const nome=e=>/^(prefeitura|munic|fundo|estado|governo)/i.test(e.unidade||"")||!
 const cap=s=>s===s.toUpperCase()?s.toLowerCase().replace(/(^|[\s(\-/])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(De|Da|Do|Das|Dos|E)\b/g,x=>x.toLowerCase()):s;
 const nrm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const onde=e=>{const n=cap(nome(e));return nrm(n).includes(nrm(e.municipio))?n:`${n}, ${e.municipio}`};
-const pend=e=>{const n=e.documentos.filter(d=>d.origem==="edital"&&d.situacao!=="ok").length;return n?` ${pl(n,"documento citado no edital falta ou vence antes","documentos citados no edital faltam ou vencem antes")}.`:""};
+const pend=e=>{const n=e.documentos.filter(d=>d.origem==="edital"&&d.situacao!=="ok"&&d.situacao!=="não informado").length;return n?` ${pl(n,"documento citado no edital falta ou vence antes","documentos citados no edital faltam ou vencem antes")}.`:""};
 const un1=(u,q)=>{u=(u||"").trim().toLowerCase();return q!==1&&/^(unidade|pacote|caixa|folha|rolo)$/.test(u)?u+"s":u};
 const falhou=i=>{const a=i.antes;return a?`Este órgão já tentou comprar e o item ficou ${a.como} em ${a.data.split("-").reverse().join("/")}`+(a.teto?`, com teto de ${R(a.teto)} por unidade.`:".")+(a.alta>.005?` O teto subiu ${Math.round(a.alta*100)}%.`:a.alta<-.005?` O teto caiu ${Math.round(-a.alta*100)}%.`:a.alta!=null?" O teto é o mesmo.":""):null};
 let filtro=null,busca="",rolagem=0;
 function lista(){const g=d=>D.editais.filter(e=>e.decisao===d).length;
 const n=g("Disputar"),v=g("Avaliar");$("h").replaceChildren(el("h1","",n?`${pl(n,"edital cabe","editais cabem")} no seu preço`:v?pl(v,"edital para avaliar","editais para avaliar"):"Nenhum edital aberto combina hoje"),
 el("p","",`${D.cliente}. ${D.totais?.abertos?`Cruzei os produtos com ${N(D.totais.abertos)} licitações abertas e ${pl(D.totais.precos,"preço homologado","preços homologados")}. `:""}Atualizado em ${dt(D.gerado,1)} (${D.fuso}).`));
-if(D.ficticio)$("h").append(el("p","","Cliente de demonstração: custos e documentos são inventados. Editais, prazos e preços homologados são reais."));
+if(D.aviso)$("h").append(el("p","",D.aviso+" Editais, prazos e preços homologados são reais."));
 const box=el("div",""),b=el("div","bar");
 for(const[f,t]of[[null,`Todos (${D.editais.length})`],["Disputar",`Disputar (${n})`],["Avaliar",`Avaliar (${v})`],["Descartar",`Descartar (${g("Descartar")})`]]){const x=el("button","",t);x.setAttribute("aria-pressed",filtro===f);x.onclick=()=>{filtro=f;lista()};b.append(x)}
 const q=el("input");q.type="search";q.placeholder="Buscar cidade, órgão ou produto";q.setAttribute("aria-label","Buscar");q.value=busca;q.oninput=()=>{busca=q.value;pinta()};b.append(q);
@@ -80,9 +80,9 @@ if(D.painel)h.push(el("p","",`Sugestão: ${e.decisao.toLowerCase()}. ${e.motivo}
 const env=e.exigencias.find(x=>x.id==="envio");
 h.push(el("div","k",el("div","",el("b","",dt(e.sessao,1)),`fim do prazo de propostas, ${pl(e.uteis,"dia útil antes","dias úteis antes")}`),el("div","",el("b","",dt(e.perguntas)),e.perguntas_abertas?"último dia para perguntas e impugnação":"prazo de perguntas encerrado"),el("div","",el("b","",R(e.potencial||null)),"valor máximo dos itens que combinam"),el("div","",el("b","",env?.valor||"Conferir"),"para enviar documentos após a convocação")));
 $("h").replaceChildren(...h);
-if(D.ficticio)$("h").append(el("p","","Cliente de demonstração: custos e documentos são inventados."));
+if(D.aviso)$("h").append(el("p","",D.aviso));
 const m=[el("h2","","Itens que combinam"),el("p","dica","A descrição é a do PNCP. Confira medida e gramatura no termo de referência, que costuma prevalecer."),...e.itens.map(item),el("h2","","Documentos na data da sessão")];
-const tb=el("tbody");for(const d of e.documentos)tb.append(el("tr","",el("td","",d.nome),el("td",d.situacao==="ok"?"good":"bad",d.situacao==="ok"?"Em dia":d.situacao==="falta"?"Falta":"Vence antes"),el("td","",d.validade?`até ${d.validade.split("-").reverse().join("/")}`:""),el("td","",d.origem==="edital"?"citado no edital":d.origem)));
+const tb=el("tbody");for(const d of e.documentos)tb.append(el("tr","",el("td","",d.nome),el("td",d.situacao==="ok"?"good":d.situacao==="não informado"?"":"bad",d.situacao==="ok"?"Em dia":d.situacao==="não informado"?"Não informado":d.situacao==="falta"?"Falta":"Vence antes"),el("td","",d.validade?`até ${d.validade.split("-").reverse().join("/")}`:""),el("td","",d.origem==="edital"?"citado no edital":d.origem)));
 m.push(el("div","scroll",el("table","st",el("tbody","",...tb.childNodes))),el("h2","","O que o edital diz"));
 if(!e.exigencias.length)m.push(el("p","vazio",e.leitura==="não lido"?"Este edital ainda não foi lido por inteiro.":"Não consegui extrair o texto deste edital. Leia os arquivos à mão."));
 for(const x of e.exigencias){const p=x.provas[0];m.push(el("div","x",el("b","",x.titulo),el("div","",x.estado==="não localizado"?"Não localizado":x.estado==="não exige"?"Não exige":x.estado==="depende"?"Depende":x.valor&&x.id!=="laudos"?x.valor:"Localizado"),el("div","",x.id==="laudos"&&x.valor?el("div","",x.valor):null,p?el("q","",p.trecho):el("span","","Procure no edital antes de concluir que não é exigido."),p?el("small","",`${p.arquivo}${p.pagina?`, página ${p.pagina}`:""}${p.item?`, item ${p.item}`:""}`):null)))}

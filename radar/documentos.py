@@ -18,11 +18,13 @@ def conferir(cliente, sessao, exigencias):
             pedidos[e["documento"]] = "edital"
     for t in ("afe", "licenca_sanitaria"):
         pedidos.setdefault(t, "confira se a atividade exige")
-    tem = {d["tipo"]: d for d in cliente.documentos}
+    tem = {d["tipo"]: d for d in cliente.documentos or []}
     saida = []
     for t, origem in pedidos.items():
         d = tem.get(t)
-        if not d or d.get("situacao") == "falta":
+        if cliente.documentos is None:
+            s, v = "não informado", None
+        elif not d or d.get("situacao") == "falta":
             s, v = "falta", None
         else:
             v = d.get("validade")
@@ -31,4 +33,4 @@ def conferir(cliente, sessao, exigencias):
             else:
                 s = "ok" if date.fromisoformat(v) >= sessao else "vence antes"
         saida.append(dict(tipo=t, nome=NOMES[t], situacao=s, validade=v, origem=origem))
-    return sorted(saida, key=lambda x: {"falta": 0, "vence antes": 1, "ok": 2}[x["situacao"]])
+    return sorted(saida, key=lambda x: {"falta": 0, "não informado": 0, "vence antes": 1, "ok": 2}[x["situacao"]])

@@ -25,7 +25,7 @@ def _html(dados, titulo):
 
 
 def _dados(cl, es, **k):
-    return dict(cliente=cl.nome, ficticio=cl.ficticio, margem=cl.margem, gerado=datetime.now(BRASILIA).strftime("%Y-%m-%dT%H:%M"), fuso="Brasília",
+    return dict(cliente=cl.nome, aviso=cl.aviso, margem=cl.margem, gerado=datetime.now(BRASILIA).strftime("%Y-%m-%dT%H:%M"), fuso="Brasília",
                 editais=es, **k)
 
 
@@ -45,7 +45,7 @@ def painel(cl, es, c=None, pasta="saida"):
 
 def _sem_custo(e):
     """A análise pode ser repassada: custo, margem e o que os revela ficam só na planilha."""
-    itens = [{k: v for k, v in i.items() if k not in ("custo", "margem", "motivo", "situacao")} for i in e["itens"]]
+    itens = [{k: v for k, v in i.items() if k not in ("custo", "margem", "motivo", "situacao", "vendeu_por")} for i in e["itens"]]
     return {**{k: v for k, v in e.items() if k not in ("motivo", "decisao")}, "itens": itens}
 
 

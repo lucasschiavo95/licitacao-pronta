@@ -86,7 +86,7 @@ def confirmar(c, cliente, editais, m, hoje):
 def _linha(e, extra=None):
     local = e["municipio"]
     prod = ", ".join(dict.fromkeys(i["produto"] for i in e["itens"]))
-    faltam = sum(d["origem"] == "edital" and d["situacao"] != "ok" for d in e["documentos"])
+    faltam = sum(d["origem"] == "edital" and d["situacao"] in ("falta", "vence antes") for d in e["documentos"])
     partes = [f"- **{e['decisao']}: [{_limpo(local)}, {_quando(e['sessao'])}]({e['link']})**",
               f"  {_limpo(prod)}. {_limpo(extra[0].upper() + extra[1:] if extra else e['motivo'], 260)}"
               + ("" if (extra or e["motivo"]).endswith(".") else ".")]
@@ -106,7 +106,7 @@ def texto(cliente, m):
             f"- [{_limpo(x['municipio'])}](https://pncp.gov.br/app/editais/{x['cnpj']}/{x['ano']}/{x['seq']}), `{x['id']}`" for x in m["fora"]))
     if not b:
         return ""
-    return f"## {_limpo(cliente.nome)}\n\n" + ("Cliente de demonstração, com custos inventados.\n\n" if cliente.ficticio else "") + "\n\n".join(b)
+    return f"## {_limpo(cliente.nome)}\n\n" + (f"{_limpo(cliente.aviso, 400)}\n\n" if cliente.aviso else "") + "\n\n".join(b)
 
 
 def titulo(ms, hoje):

@@ -50,6 +50,12 @@ python -m radar analise exemplo 28606630000123-1-000135/2026
 
 Se a internet ou o PNCP falhar, rode de novo: só o que faltou é buscado. `--limite 60` interrompe depois de 60 segundos e guarda o que já veio.
 
+### Quando ainda não há custo nem documentos
+
+- Em cada produto, `vendeu_por` guarda a última venda pública da empresa, por unidade: `{"preco": 1.10, "data": "2026-10-14", "municipio": "Resende"}`. Sem o custo, a ferramenta compara o teto com esse preço e sugere sempre "Avaliar".
+- Sem o campo `documentos`, eles aparecem como "não informado", e não como falta.
+- `aviso` é um texto livre que aparece no topo do painel e da análise.
+
 ## Rodar todo dia
 
 A rotina em `.github/workflows/radar.yml` roda no GitHub todos os dias por volta das 6h13 e das 11h43 (Brasília). A segunda vez cobre as quedas do PNCP. Ela:

@@ -18,6 +18,7 @@ class Produto:
     def __init__(self, d):
         self.nome = d["nome"]
         self.custo = d.get("custo")
+        self.vendeu_por = d.get("vendeu_por")  # preço por unidade da última venda pública conhecida: {preco, data, municipio}
         self.medidas = medidas(" ; ".join(d.get("medidas", [])))
         self._termos = [[re.compile(r"\b" + re.escape(p)) for p in normalizar(t).split()] for t in d["termos"]]
         # "não estéril" não pode acionar a exclusão de "estéril"
@@ -43,10 +44,14 @@ class Cliente:
         for p in d["produtos"]:
             if not p.get("nome") or not p.get("termos"):
                 raise PerfilInvalido(f"{slug}: cada produto precisa de nome e termos")
+            v = p.get("vendeu_por")
+            if v is not None and not (v.get("preco") or 0) > 0:
+                raise PerfilInvalido(f"{slug}: vendeu_por de {p['nome']} precisa de um preço maior que zero")
             if p.get("custo") is not None and not p["custo"] > 0:
                 raise PerfilInvalido(f"{slug}: custo de {p['nome']} precisa ser maior que zero")
         self.slug, self.nome, self.ufs = slug, d["nome"], d["ufs"]
         self.ficticio = bool(d.get("ficticio"))
+        self.aviso = d.get("aviso") or ("Cliente de demonstração: custos e documentos são inventados." if self.ficticio else "")
         self.porte = d.get("porte", "ME/EPP")
         self.margem = d.get("margem_minima", 0.2)
         if not 0 <= self.margem < 1:
@@ -54,8 +59,8 @@ class Cliente:
         self.ignorar = {normalizar(m) for m in d.get("municipios_ignorados", [])}
         self.produtos = [Produto(p) for p in d["produtos"]]
         self.objeto = [normalizar(t) for t in d.get("termos_objeto", [])]
-        self.documentos = d.get("documentos", [])
-        for x in self.documentos:
+        self.documentos = d.get("documentos")  # None = ainda não perguntamos, diferente de "não tem"
+        for x in self.documentos or []:
             if x.get("validade"):
                 try:
                     date.fromisoformat(x["validade"])
@@ -63,7 +68,14 @@ class Cliente:
                     raise PerfilInvalido(f"{slug}: validade de {x.get('tipo')} deve ser AAAA-MM-DD")
 
     def produto_de(self, texto):
-        return next((p for p in self.produtos if p.casa(texto)), None)
+        servem = [p for p in self.produtos if p.casa(texto)]
+        if len(servem) > 1 and all(p.medidas for p in servem):  # 90 x 90 e 100 x 100 cabem na mesma tolerância
+            for x, y in medidas(texto):  # a primeira medida citada é a do item; as seguintes costumam ser sobra de outro texto
+                d = {id(p): min(abs(a - x) + abs(b - y) for a, b in p.medidas) for p in servem}
+                perto = [p for p in servem if medida_compativel(p.medidas, [(x, y)])]
+                if perto:
+                    return min(perto, key=lambda p: d[id(p)])
+        return servem[0] if servem else None
 
     def objeto_interessa(self, objeto):
         o = normalizar(objeto)

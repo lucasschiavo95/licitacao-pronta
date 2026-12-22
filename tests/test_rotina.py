@@ -4,7 +4,7 @@ import pytest
 import requests
 
 from radar import __main__ as cli
-from radar import analise, banco, rotina
+from radar import analise, banco, cliente, rotina, saida
 from radar.pncp import Pncp
 from test_radar import AGORA, compra, item, montar, perfil
 
@@ -150,3 +150,26 @@ def test_no_ar(monkeypatch):
         return type("R", (), {"status_code": r})
     monkeypatch.setattr(api, "_sessao", lambda: type("S", (), {"get": staticmethod(get)}))
     assert api.no_ar(vezes=2, pausa=0) is False and api.no_ar(vezes=1) is True
+
+
+def test_sem_custo_compara_com_a_ultima_venda():
+    d = {"nome": "B", "ufs": ["RJ"], "produtos": [{"nome": "Lençol", "termos": ["lencol"],
+         "vendeu_por": {"preco": 2.0, "data": "2026-10-14", "municipio": "Resende"}}]}
+    cl = cliente.Cliente(d, "b")
+    c, _ = montar([item(v=3.0)], cl)
+    e = analise.analisar(c, cl, AGORA)[0]
+    assert e["decisao"] == analise.AVALIAR and "50% acima" in e["motivo"] and "Resende, 10/2026" in e["motivo"]
+    assert {x["situacao"] for x in e["documentos"]} == {"não informado"}
+    assert "R$ 2,00" not in saida._html(saida._sem_custo(e), "x") and "vendeu_por" not in saida._html(saida._sem_custo(e), "x")
+    assert "falta" not in rotina._linha(e).replace("Falta o custo", "")
+
+
+def test_teto_muito_acima_da_ultima_venda_pede_conferencia():
+    assert "mesmo produto" in analise._sem_custo(20, {"preco": 2.0}) and "abaixo" in analise._sem_custo(1, {"preco": 2.0})
+
+
+def test_medida_mais_proxima_ganha():
+    p = [{"nome": t, "termos": ["manta sms"], "medidas": [f"{t} x {t} cm"]} for t in ("90", "100")]
+    cl = cliente.Cliente({"nome": "B", "ufs": ["RJ"], "produtos": p}, "b")
+    assert [cl.produto_de(f"manta sms {t} x {t} cm").nome for t in (100, 90, 97, 92)] == ["100", "90", "100", "90"]
+    assert cl.produto_de("manta sms 100 x 100 cm medida 90x90 cm").nome == "100"
