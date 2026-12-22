@@ -1,10 +1,19 @@
 from datetime import date, datetime
 
+import pytest
+import requests
+
 from radar import __main__ as cli
 from radar import analise, banco, rotina
+from radar.pncp import Pncp
 from test_radar import AGORA, compra, item, montar, perfil
 
 HOJE = AGORA.date()
+
+
+@pytest.fixture(autouse=True)
+def pncp_no_ar(monkeypatch):
+    monkeypatch.setattr(cli.Pncp, "no_ar", lambda self: True)
 
 
 def passo(c, cl, hoje=HOJE):
@@ -120,3 +129,24 @@ def test_comandos_atualizar_historico_e_painel(tmp_path, monkeypatch):
     monkeypatch.setattr(cli.coleta, "abertas", lambda *a: {"editais": 1, "falhas": []})
     assert [cli.main([x, "b"]) for x in ("historico", "atualizar", "painel")] == [0, 0, 0]
     assert (tmp_path / "saida/b/painel.html").exists()
+
+
+def test_pncp_fora_do_ar_desiste_logo(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(cli.Pncp, "no_ar", lambda self: False)
+    monkeypatch.setattr(cli.coleta, "historico", lambda *a: pytest.fail("não devia buscar"))
+    assert cli.main(["diaria"]) == 1 and (tmp_path / "saida/titulo.txt").read_text() == ""
+
+
+def test_no_ar(monkeypatch):
+    monkeypatch.undo()
+    api = Pncp()
+    respostas = iter([requests.ConnectTimeout(), 503, 400])
+
+    def get(url, timeout):
+        r = next(respostas)
+        if isinstance(r, Exception):
+            raise r
+        return type("R", (), {"status_code": r})
+    monkeypatch.setattr(api, "_sessao", lambda: type("S", (), {"get": staticmethod(get)}))
+    assert api.no_ar(vezes=2, pausa=0) is False and api.no_ar(vezes=1) is True

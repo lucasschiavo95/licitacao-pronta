@@ -44,6 +44,18 @@ class Pncp:
             time.sleep(self.espera * (t + 1))
         raise Falha(f"{url}: {erro}")
 
+    def no_ar(self, vezes=5, pausa=20):
+        """O PNCP responde? Qualquer resposta abaixo de 500 serve."""
+        for t in range(vezes):
+            try:
+                if self._sessao().get(CONSULTA + "proposta", timeout=10).status_code < 500:
+                    return True
+            except requests.RequestException:
+                pass
+            if t < vezes - 1:
+                time.sleep(pausa)
+        return False
+
     def mapear(self, f, itens):
         """Executa f em paralelo. Devolve (item, resultado, erro)."""
         def um(x):

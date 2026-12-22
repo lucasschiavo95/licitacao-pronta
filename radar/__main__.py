@@ -32,6 +32,9 @@ def _diaria(a):
     d.mkdir(exist_ok=True)
     for f in ("resumo.md", "titulo.txt"):  # se algo falhar no meio, não sobra o aviso de ontem
         (d / f).write_text("", encoding="utf-8")
+    if not Pncp().no_ar():
+        print("O PNCP não respondeu. Nada foi atualizado; a próxima execução tenta de novo.", file=sys.stderr)
+        return 1
     perfis = sorted(Path("clientes").glob("*.json"))
     if len(perfis) > 1:  # com clientes reais, o de exemplo sai da rotina
         perfis = [p for p in perfis if p.stem != "exemplo"]

@@ -54,7 +54,7 @@ jobs:
             printf '\n\n---\nPainel, análises e planilhas: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> corpo.md
             gh issue create --repo "$GITHUB_REPOSITORY" --title "$(cat saida/titulo.txt)" --body-file corpo.md --assignee "$GITHUB_REPOSITORY_OWNER"
           else
-            echo "Nada novo hoje."
+            echo "Sem aviso: nada mudou ou a atualização falhou (veja a etapa anterior)."
           fi
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && steps.radar.outcome != 'skipped' }}
