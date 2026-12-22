@@ -1,0 +1,71 @@
+name: Radar diário
+
+on:
+  schedule:
+    - cron: "13 9 * * *" # 6h13 em Brasília
+    - cron: "43 14 * * *" # 11h43: segunda chance se o PNCP estava fora do ar; sem novidade, não avisa
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Barrar cliente real em repositório público
+        run: |
+          reais=$(find clientes -name '*.json' ! -name exemplo.json | wc -l)
+          privado=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)
+          if [ "$reais" -gt 0 ] && [ "$privado" != "true" ]; then
+            echo "::error::Há clientes reais em clientes/. Torne o repositório privado antes de rodar."
+            exit 1
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Recuperar o banco do dia anterior
+        uses: actions/cache/restore@v4
+        with:
+          path: dados
+          key: radar-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: radar-
+      - name: Atualizar os clientes
+        id: radar
+        run: python -m radar diaria
+      - name: Avisar o que mudou
+        id: aviso
+        if: ${{ !cancelled() && steps.radar.outcome != 'skipped' }}
+        run: |
+          if [ -s saida/titulo.txt ]; then
+            head -c 60000 saida/resumo.md > corpo.md
+            printf '\n\n---\nPainel, análises e planilhas: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> corpo.md
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$(cat saida/titulo.txt)" --body-file corpo.md --assignee "$GITHUB_REPOSITORY_OWNER"
+          else
+            echo "Nada novo hoje."
+          fi
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.radar.outcome != 'skipped' }}
+        with:
+          name: radar
+          path: saida
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Guardar o banco # só depois do aviso: se ele falhar, a próxima execução avisa de novo
+        if: ${{ !cancelled() && steps.aviso.outcome == 'success' }}
+        uses: actions/cache/save@v4
+        with:
+          path: dados
+          key: radar-${{ github.run_id }}-${{ github.run_attempt }}

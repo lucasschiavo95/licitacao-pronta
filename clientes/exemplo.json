@@ -1,0 +1,33 @@
+{
+  "nome": "Distribuidora Exemplo",
+  "ficticio": true,
+  "porte": "ME/EPP",
+  "ufs": ["RJ"],
+  "municipios_ignorados": [],
+  "margem_minima": 0.25,
+  "termos_objeto": ["hospitalar", "medic", "saude", "enfermag", "insumo", "penso", "correlato", "cirurg", "descartav", "esteriliz"],
+  "produtos": [
+    {"nome": "Lençol de TNT", "termos": ["lencol tnt", "lencol nao tecido"], "excluir": ["rolo", "papel", "50 m"], "custo": 1.15},
+    {"nome": "Wrap SMS 75 x 75", "termos": ["esteriliza sms", "manta sms", "wrap"], "excluir": ["campo", "avental"], "medidas": ["75 x 75 cm"], "custo": 0.95},
+    {"nome": "Wrap SMS 100 x 100", "termos": ["esteriliza sms", "manta sms", "wrap"], "excluir": ["campo", "avental"], "medidas": ["100 x 100 cm"], "custo": 1.6},
+    {"nome": "Wrap SMS 120 x 120", "termos": ["esteriliza sms", "manta sms", "wrap"], "excluir": ["campo", "avental"], "medidas": ["120 x 120 cm"], "custo": 2.2},
+    {"nome": "Wrap SMS 150 x 150", "termos": ["esteriliza sms", "manta sms", "wrap"], "excluir": ["campo", "avental"], "medidas": ["150 x 150 cm"], "custo": 3.7},
+    {"nome": "Compressa de gaze 7,5 x 7,5", "termos": ["compressa gaze", "gaze"], "excluir": ["petrolat*", "vaselin*", "rayon", "parafin*", "algodao hidrofilo"], "medidas": ["7,5 x 7,5 cm"], "custo": null},
+    {"nome": "Luva de procedimento", "termos": ["luva procedimento"], "excluir": ["esteril", "luva cirurgica", "nitril*"], "custo": 0.16},
+    {"nome": "Atadura de crepom", "termos": ["atadura crep"], "custo": null},
+    {"nome": "Avental descartável", "termos": ["avental descartav", "avental tnt", "avental nao tecido", "avental sms"], "excluir": ["plumbifer*", "chumbo", "pvc", "lamina*"], "custo": 2.4}
+  ],
+  "documentos": [
+    {"tipo": "contrato_social"},
+    {"tipo": "cnd_federal", "validade": "2027-04-10"},
+    {"tipo": "cnd_estadual", "validade": "2027-01-02"},
+    {"tipo": "cnd_municipal", "validade": "2027-02-18"},
+    {"tipo": "fgts", "validade": "2027-01-08"},
+    {"tipo": "cndt", "validade": "2027-05-20"},
+    {"tipo": "cnd_falencia", "validade": "2027-02-01"},
+    {"tipo": "balanco"},
+    {"tipo": "atestado"},
+    {"tipo": "sicaf", "validade": "2027-06-30"},
+    {"tipo": "licenca_sanitaria", "validade": "2027-08-15"}
+  ]
+}

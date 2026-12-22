@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITULO__</title>
+<meta name="description" content="Radar de licitações públicas para uma distribuidora. Lista os editais abertos que combinam com os produtos do cliente, com sugestão de disputar, avaliar ou descartar, preços homologados para comparação, exigências do edital com trecho e página, prazos e documentos.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#131a2b,#eef1f8);--mut:light-dark(#525c72,#a9b3c9);--line:light-dark(#d5dae5,#2a3656);--band:light-dark(#0b1f4b,#0f1a38);--hot:light-dark(#d50e58,#ff5c97);--blue:light-dark(#2a6fdb,#4d8af0);--soft:light-dark(#f2f5fb,#111c3b);--ok:light-dark(#0b6b3a,#5fd39a);--fill:light-dark(#0b1f4b,#eef1f8);--inv:light-dark(#fff,#0b1f4b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",Arial,sans-serif;overflow-x:clip}
+header,main,footer{padding:clamp(20px,3vw,36px) max(4vw,16px)}header>*,main>*,footer>*{max-width:1120px;margin-inline:auto}
+header{background:var(--band);color:#fff}header p{color:#d9e0f0;margin:8px auto 0}
+h1,h2,h3{font-family:"Red Hat Display",Arial,sans-serif;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,4vw,38px);margin-inline:auto}h2{font-size:23px;margin:36px auto 10px}h3{font-size:18px;line-height:1.25}
+button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.bar button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink);font-weight:600}
+.bar button[aria-pressed=true]{background:var(--fill);color:var(--inv);border-color:var(--fill)}
+.bar input{flex:1 1 220px;min-height:44px;padding:8px 12px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink)}
+.e{display:grid;grid-template-columns:104px minmax(0,1fr) 170px;gap:6px 22px;width:100%;text-align:left;padding:18px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit}
+.e:hover h3{text-decoration:underline}.e p{margin:4px 0 0;color:var(--mut);font-size:15px}.e .r{text-align:right;font-size:15px;color:var(--mut)}.e .r b{display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.tag{font-weight:600;font-size:15px}.Disputar{color:var(--ok)}.Avaliar{color:var(--blue)}.Descartar{color:var(--mut)}
+.back{background:none;border:1px solid #7186b8;color:#fff;border-radius:6px;padding:8px 14px;min-height:44px;margin-bottom:16px}
+.k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}.k div{border-top:2px solid #5c73ab;padding-top:8px;font-size:14px;color:#d9e0f0}.k b{display:block;font:700 21px/1.2 "Red Hat Display",Arial,sans-serif;color:#fff}
+.it{padding:16px 0;border-top:1px solid var(--line)}.it .h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px}.it .v{text-align:right;font-variant-numeric:tabular-nums}.it .v b{font-size:18px}
+.it p{margin:4px 0;color:var(--mut);font-size:15px;overflow-wrap:anywhere}.it .m{color:var(--ink)}
+.trk{position:relative;height:30px;margin:12px 9px 0}.trk::before{content:"";position:absolute;inset:14px 0 auto;height:1px;background:var(--line)}
+.trk i{position:absolute;top:50%}.trk .p{width:8px;height:20px;margin:-10px 0 0 -4px;background:var(--blue);border:1px solid var(--bg);border-radius:3px}.trk .t{width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}
+.key{font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 18px}.key span::before{content:"";display:inline-block;margin-right:7px;vertical-align:-3px}.key .a::before{width:14px;height:14px;border-radius:50%;background:var(--hot)}.key .b::before{width:7px;height:16px;border-radius:3px;background:var(--blue)}
+summary{cursor:pointer;padding:8px 0;color:var(--ink);font-size:15px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-size:14px;font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}.x{display:grid;grid-template-columns:230px 150px minmax(0,1fr);gap:4px 20px;padding:12px 0;border-top:1px solid var(--line)}.x q{quotes:none;font-size:15px;color:var(--mut);overflow-wrap:anywhere}.x small{display:block;font-size:14px;color:var(--mut)}
+.bad{color:var(--hot);font-weight:600}.good{color:var(--ok);font-weight:600}.note{background:var(--soft);padding:14px 16px;border-radius:8px;margin-top:14px}.note ul{margin:6px 0 0;padding-left:20px}
+a{color:inherit}main a{color:var(--blue)}footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}.dica{color:var(--mut);margin:0 auto 12px}.vazio{padding:30px 0;color:var(--mut)}
+@media(max-width:720px){.e{grid-template-columns:minmax(0,1fr) auto}.e>div:nth-child(2){grid-column:1/-1;grid-row:2}.k{grid-template-columns:repeat(2,minmax(0,1fr))}.x{grid-template-columns:minmax(0,1fr) auto}.x>div:last-child{grid-column:1/-1}.st thead{display:none}.st tr{display:block;padding:9px 0;border-bottom:1px solid var(--line)}.st td{display:block;border:0;padding:1px 0;text-align:left!important}}
+@media print{@page{size:A4;margin:12mm 0}body{font-size:12px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.back,.bar{display:none}h2{font-size:17px;margin-top:18px;break-after:avoid}.it,.x,tr{break-inside:avoid}.it p,.x q,.x small,table,.key{font-size:11.5px}.x{padding:6px 0}}
+</style></head><body>
+<header id="h"></header><main id="m"></main><footer id="f"></footer>
+<script id="d" type="application/json">__DADOS__</script>
+<script>{
+const D=JSON.parse(document.getElementById("d").textContent),$=i=>document.getElementById(i);
+const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k.filter(x=>x!=null&&x!==""));return e};
+const R=v=>v==null?"não informado":v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}),N=v=>(v??0).toLocaleString("pt-BR"),pl=(n,a,b)=>`${N(n)} ${n===1?a:b}`;
+const dt=(s,h)=>{const[d,t]=s.split("T"),[y,m,x]=d.split("-");return`${x}/${m}`+(h&&t?`, ${t.slice(0,5).replace(":00","h").replace(":","h")}`:"")};
+const link=(u,t)=>{const a=el("a","",t);if(/^https?:\/\//.test(u||"")){a.href=u;a.target="_blank";a.rel="noopener"}return a};
+const nome=e=>/^(prefeitura|munic|fundo|estado|governo)/i.test(e.unidade||"")||!e.unidade?`${e.orgao}`:e.unidade;
+const cap=s=>s===s.toUpperCase()?s.toLowerCase().replace(/(^|[\s(\-/])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(De|Da|Do|Das|Dos|E)\b/g,x=>x.toLowerCase()):s;
+const nrm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const onde=e=>{const n=cap(nome(e));return nrm(n).includes(nrm(e.municipio))?n:`${n}, ${e.municipio}`};
+const pend=e=>{const n=e.documentos.filter(d=>d.origem==="edital"&&d.situacao!=="ok").length;return n?` ${pl(n,"documento citado no edital falta ou vence antes","documentos citados no edital faltam ou vencem antes")}.`:""};
+const un1=(u,q)=>{u=(u||"").trim().toLowerCase();return q!==1&&/^(unidade|pacote|caixa|folha|rolo)$/.test(u)?u+"s":u};
+const falhou=i=>{const a=i.antes;return a?`Este órgão já tentou comprar e o item ficou ${a.como} em ${a.data.split("-").reverse().join("/")}`+(a.teto?`, com teto de ${R(a.teto)} por unidade.`:".")+(a.alta>.005?` O teto subiu ${Math.round(a.alta*100)}%.`:a.alta<-.005?` O teto caiu ${Math.round(-a.alta*100)}%.`:a.alta!=null?" O teto é o mesmo.":""):null};
+let filtro=null,busca="",rolagem=0;
+function lista(){const g=d=>D.editais.filter(e=>e.decisao===d).length;
+const n=g("Disputar"),v=g("Avaliar");$("h").replaceChildren(el("h1","",n?`${pl(n,"edital cabe","editais cabem")} no seu preço`:v?pl(v,"edital para avaliar","editais para avaliar"):"Nenhum edital aberto combina hoje"),
+el("p","",`${D.cliente}. ${D.totais?.abertos?`Cruzei os produtos com ${N(D.totais.abertos)} licitações abertas e ${pl(D.totais.precos,"preço homologado","preços homologados")}. `:""}Atualizado em ${dt(D.gerado,1)} (${D.fuso}).`));
+if(D.ficticio)$("h").append(el("p","","Cliente de demonstração: custos e documentos são inventados. Editais, prazos e preços homologados são reais."));
+const box=el("div",""),b=el("div","bar");
+for(const[f,t]of[[null,`Todos (${D.editais.length})`],["Disputar",`Disputar (${n})`],["Avaliar",`Avaliar (${v})`],["Descartar",`Descartar (${g("Descartar")})`]]){const x=el("button","",t);x.setAttribute("aria-pressed",filtro===f);x.onclick=()=>{filtro=f;lista()};b.append(x)}
+const q=el("input");q.type="search";q.placeholder="Buscar cidade, órgão ou produto";q.setAttribute("aria-label","Buscar");q.value=busca;q.oninput=()=>{busca=q.value;pinta()};b.append(q);
+function pinta(){const es=D.editais.filter(e=>(!filtro||e.decisao===filtro)&&(!busca||nrm([e.orgao,e.unidade,e.municipio,...e.itens.map(i=>i.produto)].join(" ")).includes(nrm(busca))));
+box.replaceChildren(...es.map(e=>{const c=el("button","e",el("div",`tag ${e.decisao}`,e.decisao),
+el("div","",el("h3","",onde(e)),el("p","",[...new Set(e.itens.map(i=>i.produto))].join(", ")),el("p","",e.motivo+pend(e)+(e.itens.some(i=>i.antes)?` ${pl(e.itens.filter(i=>i.antes).length,"item não teve","itens não tiveram")} vencedor na tentativa anterior.`:""))),
+el("div","r",el("b","",dt(e.sessao,1)),pl(e.uteis,"dia útil antes","dias úteis antes"),e.potencial?el("div","",`até ${R(e.potencial)}`):null));c.onclick=()=>{rolagem=scrollY;abre(e)};return c}));if(!es.length)box.append(el("p","vazio","Nenhum edital com esse filtro."))}
+$("m").replaceChildren(b,box);pinta();rodape();}
+function trilho(i){const r=i.ref;if(!r||!i.teto)return null;const mx=Math.max(i.teto,...r.lista.map(x=>x.preco))*1.05,t=el("div","trk");t.setAttribute("role","img");t.setAttribute("aria-label",`Teto ${R(i.teto)}; preços de ${R(r.minimo)} a ${R(r.maximo)}`);
+for(const x of r.lista){const m=el("i","p");m.style.left=x.preco/mx*100+"%";m.title=`${x.municipio}: ${R(x.preco)}`;t.append(m)}const c=el("i","t");c.style.left=i.teto/mx*100+"%";c.title=`Teto: ${R(i.teto)}`;t.append(c);return t}
+let legenda=0;function item(i){const r=i.ref,un=i.por_embalagem>1?` (${R(i.teto)} por unidade)`:"",d=el("div","it",el("div","h",el("h3","",`Item ${i.n}: ${i.produto}`),el("div","v",el("b","",i.unitario==null?"Sem teto":R(i.unitario)))),
+el("p","",i.descricao),el("p","",`${N(i.qtd)} ${un1(i.unidade,i.qtd)}${i.total?`, até ${R(i.total)}`:""}${un}${i.beneficio?`, ${i.beneficio}`:""}`));
+if(i.antes)d.append(el("p","m",falhou(i)+" ",link(i.antes.link,"Ver a tentativa anterior")));
+if(D.painel)d.append(el("p",i.situacao==="cabe"?"good":"m",i.motivo));
+if(r){d.append(el("p","m",r.n===1?`Um preço homologado parecido: ${R(r.mediana)}.`:`${r.n} preços homologados parecidos, de ${R(r.minimo)} a ${R(r.maximo)}. O do meio é ${R(r.mediana)}.`+(r.disperso?" A variação é grande: confira se o produto é o mesmo.":"")));
+if(!r.medida_confere)d.append(el("p","","A medida não pôde ser comparada."));const t=trilho(i);if(t)d.append(t);if(t&&!legenda++)d.append(el("div","key",el("span","a","Teto deste edital"),el("span","b","Preço homologado")));
+const tb=el("tbody");for(const x of r.lista)tb.append(el("tr","",el("td","n",R(x.preco)),el("td","",link(x.link,x.municipio)),el("td","",x.data?x.data.split("-").reverse().join("/"):""),el("td","",x.descricao)));
+d.append(el("details","",el("summary","","Ver de onde vêm os preços"),el("div","scroll",el("table","st",el("thead","",el("tr","",el("th","n","Por unidade"),el("th","","Cidade"),el("th","","Resultado"),el("th","","Produto"))),tb))))}
+else d.append(el("p","","Nenhum preço homologado parecido no histórico."));return d}
+function abre(e){legenda=0;const h=[];if(D.painel){const b=el("button","back","Voltar à lista");b.onclick=()=>{lista();scrollTo(0,rolagem)};h.push(b)}
+h.push(el("h1","",onde(e)),el("p","",e.objeto.length>330?e.objeto.slice(0,330).replace(/\s\S*$/,"")+" …":e.objeto));
+if(D.painel)h.push(el("p","",`Sugestão: ${e.decisao.toLowerCase()}. ${e.motivo}${pend(e)}`));
+const env=e.exigencias.find(x=>x.id==="envio");
+h.push(el("div","k",el("div","",el("b","",dt(e.sessao,1)),`fim do prazo de propostas, ${pl(e.uteis,"dia útil antes","dias úteis antes")}`),el("div","",el("b","",dt(e.perguntas)),e.perguntas_abertas?"último dia para perguntas e impugnação":"prazo de perguntas encerrado"),el("div","",el("b","",R(e.potencial||null)),"valor máximo dos itens que combinam"),el("div","",el("b","",env?.valor||"Conferir"),"para enviar documentos após a convocação")));
+$("h").replaceChildren(...h);
+if(D.ficticio)$("h").append(el("p","","Cliente de demonstração: custos e documentos são inventados."));
+const m=[el("h2","","Itens que combinam"),el("p","dica","A descrição é a do PNCP. Confira medida e gramatura no termo de referência, que costuma prevalecer."),...e.itens.map(item),el("h2","","Documentos na data da sessão")];
+const tb=el("tbody");for(const d of e.documentos)tb.append(el("tr","",el("td","",d.nome),el("td",d.situacao==="ok"?"good":"bad",d.situacao==="ok"?"Em dia":d.situacao==="falta"?"Falta":"Vence antes"),el("td","",d.validade?`até ${d.validade.split("-").reverse().join("/")}`:""),el("td","",d.origem==="edital"?"citado no edital":d.origem)));
+m.push(el("div","scroll",el("table","st",el("tbody","",...tb.childNodes))),el("h2","","O que o edital diz"));
+if(!e.exigencias.length)m.push(el("p","vazio",e.leitura==="não lido"?"Este edital ainda não foi lido por inteiro.":"Não consegui extrair o texto deste edital. Leia os arquivos à mão."));
+for(const x of e.exigencias){const p=x.provas[0];m.push(el("div","x",el("b","",x.titulo),el("div","",x.estado==="não localizado"?"Não localizado":x.estado==="não exige"?"Não exige":x.estado==="depende"?"Depende":x.valor&&x.id!=="laudos"?x.valor:"Localizado"),el("div","",x.id==="laudos"&&x.valor?el("div","",x.valor):null,p?el("q","",p.trecho):el("span","","Procure no edital antes de concluir que não é exigido."),p?el("small","",`${p.arquivo}${p.pagina?`, página ${p.pagina}`:""}${p.item?`, item ${p.item}`:""}`):null)))}
+if(e.avisos.length)m.push(el("div","note",el("b","","Arquivos para abrir à mão"),el("ul","",...e.avisos.map(a=>el("li","",a)))));
+m.push(el("p","",link(e.link,"Abrir o edital no PNCP")));$("m").replaceChildren(...m);scrollTo(0,0);rodape()}
+function rodape(){$("f").replaceChildren(el("p","","Dados públicos do PNCP. Os trechos foram localizados automaticamente e não substituem a leitura do edital. Editais mudam: confira a versão vigente. A decisão e o envio da proposta são da empresa."))}
+D.painel?lista():abre(D.editais[0]);
+}</script></body></html>

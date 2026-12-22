@@ -1,0 +1,7 @@
+# Clientes reais têm custos. Só apague as duas linhas abaixo depois de tornar o repositório privado.
+clientes/*
+!clientes/exemplo.json
+dados/
+saida/
+__pycache__/
+.pytest_cache/

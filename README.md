@@ -1,1 +1,92 @@
-# licitacao-pronta
+# Licitação pronta
+
+Encontra licitações abertas no PNCP que combinam com o que uma empresa vende, compara os preços, lê o edital e confere os documentos. Usa só dados públicos, sem senha.
+
+## Instalar
+
+Precisa de Python 3.10 ou mais novo.
+
+```bash
+pip install -r requirements.txt
+```
+
+O LibreOffice é opcional. Com ele instalado, a ferramenta também lê editais em Word antigo (`.doc`).
+
+## Cadastrar um cliente
+
+Copie `clientes/exemplo.json` para `clientes/nome-do-cliente.json`, apague a linha `"ficticio": true` e troque os dados.
+
+| Campo | O que é |
+|---|---|
+| `porte` | `ME/EPP` ou `Demais`. Itens reservados a pequenas empresas saem da lista quando é `Demais`. |
+| `ufs` | Estados onde a empresa entrega, como `["RJ", "ES"]`. |
+| `margem_minima` | Quanto precisa sobrar entre o custo e o teto para pagar imposto, frete e lucro. `0.25` é 25%. |
+| `termos_objeto` | Palavras que filtram o histórico de preços. Sem elas, o histórico busca tudo e demora muito mais. |
+| `produtos` → `termos` | Todas as palavras de um termo precisam aparecer no item, e a primeira logo no começo. |
+| `produtos` → `excluir` | Palavras inteiras que descartam o item. Termine com `*` para aceitar qualquer final. |
+| `produtos` → `medidas` | Só aceita itens com medida até 10% diferente. |
+| `produtos` → `custo` | Custo de **uma unidade** (uma luva, não a caixa). Use `null` se não souber. |
+| `documentos` | Tipo e validade (`AAAA-MM-DD`). Sem `validade`, conta como em dia. |
+
+## Usar
+
+Na primeira vez, traga os preços já homologados. Leva alguns minutos:
+
+```bash
+python -m radar historico exemplo
+```
+
+Todo dia, busque os editais e gere o painel:
+
+```bash
+python -m radar atualizar exemplo
+```
+
+Abra `saida/exemplo/painel.html`. Para gerar a análise e a planilha de lance de um edital, use o número que aparece no PNCP:
+
+```bash
+python -m radar analise exemplo 28606630000123-1-000135/2026
+```
+
+Se a internet ou o PNCP falhar, rode de novo: só o que faltou é buscado. `--limite 60` interrompe depois de 60 segundos e guarda o que já veio.
+
+## Rodar todo dia
+
+A rotina em `.github/workflows/radar.yml` roda no GitHub todos os dias por volta das 6h13 e das 11h43 (Brasília). A segunda vez cobre as quedas do PNCP. Ela:
+
+1. atualiza todos os clientes da pasta `clientes/`; o de exemplo só entra se for o único;
+2. abre uma *issue* com os editais novos, os que mudaram e os prazos que estão acabando. Sem novidade, não abre nada;
+3. guarda o painel, as análises e as planilhas por 14 dias, em **Actions**, na execução do dia, no arquivo `radar`.
+
+**Antes do primeiro cliente real, torne o repositório privado** e apague as linhas de `clientes/` do `.gitignore`. Em repositório público, avisos e arquivos ficam visíveis para todos: a rotina roda só com o cliente de exemplo e para se achar um cliente real.
+
+Para rodar na hora, abra **Actions**, escolha **Radar diário** e clique em **Run workflow**. No computador, use `python -m radar diaria`; o resumo fica em `saida/resumo.md`.
+
+O GitHub pode atrasar a execução em alguns minutos. Se ela falhar, ele avisa por e-mail.
+
+## Como a sugestão é feita
+
+- **Disputar:** ao menos um item tem teto que cobre o custo mais a margem mínima, e faltam 3 dias úteis ou mais.
+- **Avaliar:** falta o custo, o orçamento é sigiloso, a embalagem não está clara, o teto passa de 5 vezes o custo, outros venceram abaixo do custo da empresa ou há pouco prazo.
+- **Descartar:** nenhum item cobre a margem mínima ou não há dia útil livre antes da sessão.
+
+O painel também avisa quando o mesmo órgão já tentou comprar o produto e ninguém venceu, e quanto o teto mudou.
+
+## O que ela não faz
+
+- Não entende o edital: localiza cláusulas por palavras e mostra o trecho. "Não localizado" não quer dizer "não exige". **Uma pessoa precisa ler o edital antes de recomendar a disputa.**
+- Não lê PDF digitalizado como imagem; avisa quais são.
+- Usa a descrição do PNCP, que às vezes diverge do termo de referência. Confira medida e gramatura.
+- Conta feriados nacionais, não os municipais nem recessos.
+- Não envia proposta nem dá lance.
+
+## Privacidade
+
+A pasta `clientes/` guarda custos. Só o cliente de exemplo vai para o repositório, até você torná-lo privado e liberar os outros no `.gitignore`. O painel também mostra a margem de cada item, então é para uso interno. A `analise.html` sai sem custo nem margem e pode ser repassada; a `lance.xlsx` contém o custo.
+
+## Testes
+
+```bash
+pip install pytest
+python -m pytest -q
+```
