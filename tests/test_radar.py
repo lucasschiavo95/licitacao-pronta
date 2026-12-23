@@ -314,3 +314,33 @@ def test_analise_do_cliente_marca_que_nao_e_painel(tmp_path):
     d = json.loads(t.split('type="application/json">')[1].split("</script>")[0])
     assert d["painel"] is False
     assert "custo" not in json.dumps(d) and d["margem"] is None and "motivo" not in json.dumps(d)
+
+
+@pytest.mark.parametrize("texto,estado,valor", [
+    ("5.5.1. A HU Brasil exigirá amostra para avaliação técnica. 5.5.1.1. A amostra não será exigida nas seguintes hipóteses: a) quando o catálogo bastar.", "exige", None),
+    ("4.6.1. Se a marca já for conhecida, a apresentação de amostras poderá ser dispensada. 4.6.2. As amostras deverão ser entregues ao hospital, no prazo de 05 (cinco) dias úteis.", "exige", "05 dias úteis"),
+    ("4.7. Exigência de amostra, não cabe para o objeto do presente;", "não exige", None),
+    ("4.7. Não será exigida amostra neste certame.", "não exige", None)])
+def test_dispensa_parcial_de_amostra_nao_vira_nao_exige(texto, estado, valor):
+    x = next(e for e in edital.ler([("edital.pdf", 1, texto)]) if e["id"] == "amostra")
+    assert x["estado"] == estado and (valor is None or x["valor"] == valor)
+
+
+def test_prazo_de_amostra_nao_e_prazo_de_entrega():
+    t = ("4.13. As amostras entregues deverão ser recolhidas pelos fornecedores no prazo de 20 (vinte) dias. "
+         "5.1. O prazo de entrega dos bens é de 08 (oito) dias, contados da Nota de Empenho.")
+    x = {e["id"]: e for e in edital.ler([("tr.pdf", 1, t)])}
+    assert x["entrega"]["valor"] == "08 dias"
+    x = {e["id"]: e for e in edital.ler([("tr.pdf", 1, "5.5.4. A entrega das amostras deverá ser realizada no prazo máximo de 3 (três) dias corridos.")])}
+    assert x["entrega"]["estado"] == "não localizado"
+
+
+def test_registro_de_precos_e_tabela_de_quantidades_nao_contam():
+    t = "Sistema de Registro de Preços do Ministério da Saúde. Item Quantidade mínima Quantidade máxima Valor"
+    x = {e["id"]: e["estado"] for e in edital.ler([("edital.pdf", 1, t)])}
+    assert x["registro"] == x["minimo"] == "não localizado"
+
+
+def test_porcentagem_com_virgula():
+    t = "9.25. Deverão comprovar o capital mínimo ou o patrimônio líquido mínimo de 0,75% do valor estimado."
+    assert next(e for e in edital.ler([("tr.pdf", 1, t)]) if e["id"] == "patrimonio")["valor"] == "0,75%"

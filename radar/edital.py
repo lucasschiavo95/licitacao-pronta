@@ -9,18 +9,21 @@ from .texto import normalizar
 EXIGE, NAO_EXIGE, CONDICIONAL, NAO_ACHOU = "exige", "não exige", "depende", "não localizado"
 
 _NEGA = r"(?:nao (?:cabe|cabera|sera[o]? (?:exigid|necessari|admitid|permitid)\w*|havera|se aplica|ha exigencia|e (?:exigid|necessari)\w*)|dispensad[ao]|inexigivel|vedad[ao])"
+# "não será exigida nas seguintes hipóteses" e "poderá ser dispensada" são exceções: a regra continua sendo exigir
+_EXCECAO = (r"nao sera[o]? exigid\w* (?:apenas |somente )?(?:n[ao]s? (?:seguintes? )?(?:hipotese|caso|situac)|quando|se |caso )"
+            r"|podera[o]? ser dispensad|dispensad\w* (?:apenas |somente )?(?:quando|caso|se |n[ao]s? (?:seguintes? )?(?:hipotese|caso))")
 _COND = r"\b(?:caso|quando|se) (?:o |a |houver |for |haja )?(?:termo de referencia |edital |exigid|necessari|solicitad|previst|exija)"
 
 # id, título, padrão, padrão do valor destacado, tipo de documento do cliente
 REGRAS = [
-    ("registro", "Registro na Anvisa", r"(?:registro|cadastro|notificacao|regularizacao|isencao)[^.;]{0,90}(?:anvisa|ministerio da saude|vigilancia sanitaria)|(?:anvisa|ministerio da saude)[^.;]{0,60}(?:registro|cadastro)", None, "registro_anvisa"),
+    ("registro", "Registro na Anvisa", r"(?:registro(?! de precos)|cadastro|notificacao|regularizacao|isencao)[^.;]{0,90}(?:anvisa|ministerio da saude|vigilancia sanitaria)|(?:anvisa|ministerio da saude)[^.;]{0,60}(?:registro|cadastro)", None, "registro_anvisa"),
     ("afe", "Autorização de funcionamento (AFE)", r"autorizacao de funcionamento|\bafe\b", None, "afe"),
     ("licenca", "Licença sanitária", r"(?:licenca|alvara)(?: de funcionamento)?(?: da)?(?: vigilancia)? sanitari[ao]|licenca (?:de funcionamento )?(?:emitida |expedida )?(?:pel[ao]|da) (?:vigilancia|orgao) sanitari[ao]", None, "licenca_sanitaria"),
     ("laudos", "Laudos e normas técnicas", r"\b(?:nbr|iso|astm|abnt)\s*(?:nbr|iso|/|-)*\s*(?:iso )?\d{3,5}|laudos? (?:tecnic|laborator|de ensaio)|certificado de boas praticas", r"\b(?:abnt|nbr|iso|astm)[ /-]*(?:nbr|iso)?[ -]*\d{3,5}(?:-\d+)?", "laudos"),
-    ("atestado", "Atestado de capacidade técnica", r"atestados?[^.;]{0,80}(?:capacidade|fornecimento|aptidao|tecnic)|(?:capacidade|aptidao)[^.;]{0,60}atestad", r"\d{1,3} ?%", "atestado"),
-    ("amostra", "Amostra", r"\bamostras?\b", r"\d{1,2} ?(?:\([a-z ]+\) )?(?:dias?(?: uteis)?|horas)", None),
+    ("atestado", "Atestado de capacidade técnica", r"atestados?[^.;]{0,80}(?:capacidade|fornecimento|aptidao|tecnic)|(?:capacidade|aptidao)[^.;]{0,60}atestad", r"\d{1,3}(?:,\d{1,2})? ?%", "atestado"),
+    ("amostra", "Amostra", r"\bamostras?\b", r"\d{1,2} ?(?:\([a-z ]+\) )?(?:dias?(?: uteis| corridos)?|horas)", None),
     ("balanco", "Balanço e índices contábeis", r"balanco patrimonial|liquidez geral|solvencia geral", None, "balanco"),
-    ("patrimonio", "Capital ou patrimônio mínimo", r"(?:capital|patrimonio liquido)[^.;]{0,40}minim[oa]|patrimonio liquido[^.;]{0,60}\d{1,2} ?%", r"\d{1,2} ?%", None),
+    ("patrimonio", "Capital ou patrimônio mínimo", r"(?:capital|patrimonio liquido)[^.;]{0,40}minim[oa]|patrimonio liquido[^.;]{0,60}\d{1,2} ?%", r"\d{1,3}(?:,\d{1,2})? ?%", None),
     ("falencia", "Certidão de falência", r"certidao[^.;]{0,40}falencia", r"\d{2,3} ?(?:\([a-z ]+\) )?dias", "cnd_falencia"),
     ("federal", "Certidão federal (Receita e PGFN)", r"fazenda (?:nacional|federal)|procuradoria.geral da fazenda nacional|\bpgfn\b|tributos federais", None, "cnd_federal"),
     ("estadual", "Certidão estadual", r"fazenda (?:publica )?(?:municipal,? )?estadual|fazenda (?:publica )?(?:do estado|estadual)|debitos estaduais", None, "cnd_estadual"),
@@ -28,7 +31,7 @@ REGRAS = [
     ("fgts", "Certidão do FGTS", r"\bfgts\b|fundo de garantia (?:por|do) tempo", None, "fgts"),
     ("trabalhista", "Certidão trabalhista (CNDT)", r"\bcndt\b|debitos trabalhistas|justica do trabalho", None, "cndt"),
     ("sicaf", "Cadastro no SICAF", r"\bsicaf\b", None, "sicaf"),
-    ("garantia", "Garantia de proposta ou de contrato", r"garantia (?:da |de |do )?(?:proposta|contratacao|contratual|execucao|contrato)", r"\d{1,2} ?%", None),
+    ("garantia", "Garantia de proposta ou de contrato", r"garantia (?:da |de |do )?(?:proposta|contratacao|contratual|execucao|contrato)", r"\d{1,3}(?:,\d{1,2})? ?%", None),
     ("envio", "Prazo para enviar proposta e documentos", r"(?:prazo|em ate|no minimo)[^.;]{0,40}\bhoras?\b[^.;]{0,160}(?:proposta|document|habilitacao)|(?:proposta|document|habilitacao)[^.;]{0,160}(?:prazo|em ate)[^.;]{0,40}\bhoras?\b", r"\d{1,2} ?(?:\([a-z ]+\) )?horas?", None),
     ("inexequivel", "Preço baixo demais", r"inexequi[a-z]+[^.;]{0,160}\d{2} ?%|\d{2} ?%[^.;]{0,160}inexequi", r"\d{2} ?%", None),
     ("validade", "Validade da proposta", r"validade da(?:s)? propostas?[^.;]{0,80}dias|propostas?[^.;]{0,40}validade[^.;]{0,60}dias", r"\d{2,3} ?(?:\([a-z ]+\) )?dias", None),
@@ -37,9 +40,11 @@ REGRAS = [
     ("pagamento", "Prazo de pagamento", r"pagamento[^;]{0,160}(?:prazo|em ate|ate)[^.;]{0,60}\bdias|(?:prazo|em ate)[^.;]{0,60}\bdias\b[^.;]{0,60}pagamento|pagamento[^;]{0,200}\bate o \d{1,3}o?\b[^.;]{0,20}\bdia", r"\d{1,3}o? ?(?:\([a-z ]+\) )?dias?(?: uteis| uteil| corridos?)?", None),
 ]
 # frases que usam as mesmas palavras com outro sentido
-EVITAR = {"afe": r"estrangeir|no brasil", "minimo": r"atestad|capacidade tecnica|somatorio",
+EVITAR = {"afe": r"estrangeir|no brasil", "minimo": r"atestad|capacidade tecnica|somatorio|maxim|amostra|catmat|unid(?:ade)?\s+medida",
           "licenca": r"estrangeir", "pagamento": r"multa|garantia de execucao",
-          "entrega": r"inferior a|validade (?:minima|de no minimo)"}
+          "entrega": r"inferior a|validade (?:minima|de no minimo)|entrega imediata",
+          "laudos": r"reciclad|biodegrad"}
+PERTO = {"entrega": r"amostra"}  # só na própria frase: a cláusula vizinha pode falar de amostra
 FATOS = {"envio", "validade", "entrega", "pagamento", "inexequivel"}  # são prazos e regras: nunca "depende"
 _COMP = [(i, t, re.compile(p), re.compile(v) if v else None, d) for i, t, p, v, d in REGRAS]
 _CLAUSULA = re.compile(r"\n(?=[ \t]*\d{1,2}(?:\.\d{1,3})+\.?[ \t)–-])"
@@ -94,6 +99,8 @@ def clausulas(paginas):
 def _estado(norm, m):
     antes, depois = norm[max(0, m.start() - 110):m.start()], norm[m.end():m.end() + 90]
     antes, depois = re.split(r"[.;:]\s", antes)[-1], re.split(r"[.;]\s", depois)[0]
+    if re.search(_EXCECAO, antes[-60:] + " " + m.group(0) + " " + depois[:80]):
+        return CONDICIONAL
     if re.search(_NEGA, antes[-60:]) or re.search(_NEGA, depois[:60]):
         return NAO_EXIGE
     if re.search(_COND, antes + " " + m.group(0) + depois[:30]):
@@ -124,8 +131,10 @@ def ler(paginas):
             for m in padrao.finditer(norm):
                 if rid in EVITAR and re.search(EVITAR[rid], norm[max(0, m.start() - 160):m.end() + 160]):
                     continue
+                if rid in PERTO and re.search(PERTO[rid], norm[max(0, m.start() - 40):m.end() + 20]):
+                    continue
                 e = EXIGE if rid in FATOS else _estado(norm, m)
-                v = valor.findall(norm[max(0, m.start() - 60):m.end() + 200]) if valor else []
+                v = valor.findall(re.split(r"[.;]\s", norm[max(0, m.start() - 60):m.start()])[-1] + norm[m.start():m.end() + 200]) if valor else []
                 achados.append((_peso(a) + (0 if v or not valor else .5), e, v, a, p or None, _rotulo(t, m.start() + 12, i), _trecho(t, m.start(), m.end())))
                 break
         if not achados:
