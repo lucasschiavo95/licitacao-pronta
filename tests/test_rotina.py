@@ -191,3 +191,64 @@ def test_respeita_o_limite_do_pncp(monkeypatch):
     monkeypatch.setattr(curto, "_sessao", api._sessao)
     with pytest.raises(Falha, match="tempo esgotado"):
         curto.get("u")
+
+
+class PncpFalso:
+    """Lista um dia por vez; `cai` são os dias em que o PNCP não responde."""
+    fim = None
+
+    def __init__(self, cai=()):
+        self.cai, self.listados, self.itens_de = set(cai), [], []
+
+    def mapear(self, f, xs):
+        for x in xs:
+            try:
+                yield x, f(x), None
+            except Falha as e:
+                yield x, None, str(e)
+
+    def publicadas(self, uf, modalidade, de, ate):
+        assert de == ate
+        if de in self.cai:
+            raise Falha("tempo esgotado")
+        self.listados.append(de)
+        return [compra(f"1-1-{de:%m%d}00/2026", "2026-12-20T10:00:00", dataPublicacaoPncp=f"{de}T08:00:00")], []
+
+    def itens(self, x):
+        self.itens_de.append(x["id"])
+        return [item(1, "Lençol TNT", 2, temResultado=True)]
+
+    def resultados(self, x, n):
+        return [dict(sequencialResultado=1, niFornecedor="1", nomeRazaoSocialFornecedor="F", quantidadeHomologada=1,
+                     valorUnitarioHomologado=1.5, dataResultado="2026-12-10")]
+
+
+def test_historico_continua_de_onde_parou():
+    c, cl = banco.abrir(":memory:"), perfil()
+    d = [date(2026, 12, n) for n in (1, 2, 3, 4)]
+    a = PncpFalso(cai=[d[0], d[1]])
+    r = cli.coleta.historico(c, a, cl, d[0], d[3])
+    assert a.listados == [d[3], d[2]] and len(r["falhas"]) == 2 and r["itens_com_preco"] == 2
+    b = PncpFalso()
+    r = cli.coleta.historico(c, b, cl, d[0], d[3])
+    assert b.listados == [d[1], d[0]] and not r["falhas"] and len(b.itens_de) == 2
+    e = PncpFalso()
+    assert cli.coleta.historico(c, e, cl, d[0], d[3])["compras"] == 0 and e.listados == []
+
+
+def test_historico_aproveita_o_que_ja_foi_listado_mesmo_sem_lista_nova():
+    c, cl = banco.abrir(":memory:"), perfil()
+    banco.salvar_compra(c, compra("1-1-000009/2026", "2026-12-20T10:00:00", dataPublicacaoPncp="2026-12-02T08:00:00"))
+    todos = [date(2026, 12, n) for n in (1, 2, 3)]
+    r = cli.coleta.historico(c, PncpFalso(cai=todos), cl, todos[0], todos[-1])
+    assert r["itens_com_preco"] == 1 and c.execute("select count(*) from resultados").fetchone()[0] == 1
+
+
+def test_dia_da_busca_e_dias_velhos_sao_buscados_de_novo():
+    c = banco.abrir(":memory:")
+    for dia, b in (("2026-12-01", "2026-12-02"), ("2026-12-02", "2026-12-02"), ("2026-12-03", "2026-12-09")):
+        c.execute("insert into dias values('RJ',?,?)", (dia, b))
+    v = cli.coleta._dias_a_buscar(c, "RJ", date(2026, 12, 1), date(2026, 12, 4), 7)
+    assert v == [date(2026, 12, 4), date(2026, 12, 2)]
+    v = cli.coleta._dias_a_buscar(c, "RJ", date(2026, 12, 1), date(2026, 12, 3), 1)
+    assert v[:2] == [date(2026, 12, 1), date(2026, 12, 2)]

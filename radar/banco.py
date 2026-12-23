@@ -16,7 +16,7 @@ create table if not exists resultados(
 create table if not exists textos(
   compra text, arquivo text, pagina int, texto text, primary key(compra, arquivo, pagina));
 create table if not exists leituras(compra text primary key, versao text, avisos text);
-create table if not exists meses(uf text, mes text, buscado text, primary key(uf, mes));
+create table if not exists dias(uf text, dia text, buscado text, primary key(uf, dia));
 create table if not exists sem_resultado(compra text, n int, buscado text, primary key(compra, n));
 create index if not exists i_encerra on compras(encerra);
 """

@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import time
 import zipfile
 from datetime import timedelta
 from pathlib import Path
@@ -46,55 +47,79 @@ def _itens(c, api, compras):
     return falhas
 
 
-def _meses(de, ate):
-    ini = de.replace(day=1)
-    while ini <= ate:
-        prox = (ini + timedelta(days=32)).replace(day=1)
-        yield ini, min(ate, prox - timedelta(days=1))
-        ini = prox
+def _dias_a_buscar(c, uf, de, ate, validade):
+    """Primeiro os dias nunca buscados, do mais novo ao mais velho; depois os vencidos, do mais antigo ao mais novo."""
+    ja = dict(c.execute("select dia, buscado from dias where uf=?", (uf,)).fetchall())
+    todos = [ate - timedelta(days=n) for n in range((ate - de).days + 1)]
+    velho = (ate - timedelta(days=validade)).isoformat()
+    novos = [d for d in todos if d.isoformat() not in ja]
+    # o dia em que a busca foi feita pode ter recebido compras depois dela
+    vencidos = [d for d in todos if d.isoformat() in ja
+                and (ja[d.isoformat()] <= velho or d.isoformat() == ja[d.isoformat()] < ate.isoformat())]
+    return novos + sorted(vencidos, key=lambda d: (ja[d.isoformat()], d))
 
 
-def historico(c, api, cliente, de, ate, validade=7):
-    """Preços homologados: só compras cujo objeto interessa e itens que casam com os produtos.
+def _listar(c, api, uf, dias, hoje):
+    """Lista as compras dia a dia. Cada dia completo fica guardado, então parar no meio não perde nada."""
+    def um(d):
+        ds, f = api.publicadas(uf, "pregao", d, d)
+        if f:
+            raise Falha(f[0])
+        return ds
+    falhas = []
+    for d, ds, e in api.mapear(um, dias):
+        if e:
+            falhas.append(f"compras de {uf} em {d:%d/%m/%Y}: {e}")
+            continue
+        for x in ds:
+            banco.salvar_compra(c, x)
+        c.execute("insert or replace into dias values(?,?,?)", (uf, d.isoformat(), hoje.isoformat()))
+        c.commit()
+    return falhas
 
-    Cada mês concluído fica marcado; um mês é buscado de novo depois de `validade` dias.
-    """
-    falhas, velho = [], (ate - timedelta(days=validade)).isoformat()
-    for uf in cliente.ufs:
-        for ini, fim in sorted(_meses(de, ate), reverse=True):
-            chave = (uf, f"{ini:%Y-%m}")
-            ja = c.execute("select buscado from meses where uf=? and mes=?", chave).fetchone()
-            if ja and ja["buscado"] > velho:
-                continue
-            try:
-                ds, f = api.publicadas(uf, "pregao", ini, fim)
-            except Falha as e:
-                ds, f = [], [f"histórico de {uf} em {ini:%m/%Y}: {e}"]
-            for d in ds:
-                banco.salvar_compra(c, d)
-            if not f:
-                c.execute("insert or replace into meses values(?,?,?)", (*chave, ate.isoformat()))
-            falhas += f
-            c.commit()
+
+def _precos(c, api, cliente, de, ate, validade):
     marcas = ",".join("?" * len(cliente.ufs))
+    velho = (ate - timedelta(days=validade)).isoformat()
     compras = [x for x in c.execute(f"""select * from compras where uf in ({marcas}) and publicada>=? and publicada<?
-        and (itens_de is null or itens_de<>atualizada)""", (*cliente.ufs, de.replace(day=1).isoformat(),
+        and (itens_de is null or itens_de<>atualizada) order by publicada desc""", (*cliente.ufs, de.isoformat(),
         (ate + timedelta(days=1)).isoformat())) if cliente.objeto_interessa(x["objeto"])]
-    falhas += _itens(c, api, compras)
+    falhas = _itens(c, api, compras)
     alvo = [x for x in c.execute("""select i.compra id, i.n, i.descricao, c.cnpj, c.ano, c.seq from itens i
         join compras c on c.id=i.compra where i.tem_resultado=1
         and not exists (select 1 from resultados r where r.compra=i.compra and r.n=i.n)
         and not exists (select 1 from sem_resultado s where s.compra=i.compra and s.n=i.n and s.buscado>?)""", (velho,))
         if cliente.produto_de(normalizar(x["descricao"]))]
+    n = 0
     for x, r, e in api.mapear(lambda x: api.resultados(x, x["n"]), alvo):
         if e:
             falhas.append(f"resultado de {x['id']} item {x['n']}: {e}")
             continue
+        n += 1
         banco.salvar_resultados(c, x["id"], x["n"], r)
         if not any(not z.get("dataCancelamento") for z in r):
             c.execute("insert or replace into sem_resultado values(?,?,?)", (x["id"], x["n"], ate.isoformat()))
     c.commit()
-    return {"compras": len(compras), "itens_com_preco": len(alvo), "falhas": falhas}
+    return len(compras), n, falhas
+
+
+def historico(c, api, cliente, de, ate, validade=7):
+    """Preços homologados: só compras cujo objeto interessa e itens que casam com os produtos.
+
+    As listas do PNCP são lentas. Por isso, primeiro aproveita o que já foi listado, depois lista mais dias com
+    até 60% do tempo que sobrou, e por fim busca os preços do que acabou de listar.
+    """
+    a, b, f1 = _precos(c, api, cliente, de, ate, validade)
+    fim, falhas = api.fim, []
+    if fim:
+        api.fim = time.monotonic() + max(0, fim - time.monotonic()) * 0.6
+    try:
+        for uf in cliente.ufs:
+            falhas += _listar(c, api, uf, _dias_a_buscar(c, uf, de, ate, validade), ate)
+    finally:
+        api.fim = fim
+    a2, b2, f2 = _precos(c, api, cliente, de, ate, validade)
+    return {"compras": max(a, a2), "itens_com_preco": b + b2, "falhas": falhas + (f2 if a2 or b2 or f2 else f1)}
 
 
 _OFFICE = threading.Lock()
