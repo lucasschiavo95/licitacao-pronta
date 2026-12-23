@@ -11,7 +11,7 @@ EXIGE, NAO_EXIGE, CONDICIONAL, NAO_ACHOU = "exige", "não exige", "depende", "n�
 _NEGA = r"(?:nao (?:cabe|cabera|sera[o]? (?:exigid|necessari|admitid|permitid)\w*|havera|se aplica|ha exigencia|e (?:exigid|necessari)\w*)|dispensad[ao]|inexigivel|vedad[ao])"
 # "não será exigida nas seguintes hipóteses" e "poderá ser dispensada" são exceções: a regra continua sendo exigir
 _EXCECAO = (r"nao sera[o]? exigid\w* (?:apenas |somente )?(?:n[ao]s? (?:seguintes? )?(?:hipotese|caso|situac)|quando|se |caso )"
-            r"|podera[o]? ser dispensad|dispensad\w* (?:apenas |somente )?(?:quando|caso|se |n[ao]s? (?:seguintes? )?(?:hipotese|caso))")
+            r"|podera[o]? ser dispensad|como regra geral|dispensad\w* (?:apenas |somente )?(?:quando|caso|se |n[ao]s? (?:seguintes? )?(?:hipotese|caso))")
 _COND = r"\b(?:caso|quando|se) (?:o |a |houver |for |haja )?(?:termo de referencia |edital |exigid|necessari|solicitad|previst|exija)"
 
 # id, título, padrão, padrão do valor destacado, tipo de documento do cliente
