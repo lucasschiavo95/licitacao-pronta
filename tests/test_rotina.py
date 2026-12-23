@@ -5,7 +5,7 @@ import requests
 
 from radar import __main__ as cli
 from radar import analise, banco, cliente, rotina, saida
-from radar.pncp import Pncp
+from radar.pncp import Falha, Pncp
 from test_radar import AGORA, compra, item, montar, perfil
 
 HOJE = AGORA.date()
@@ -173,3 +173,21 @@ def test_medida_mais_proxima_ganha():
     cl = cliente.Cliente({"nome": "B", "ufs": ["RJ"], "produtos": p}, "b")
     assert [cl.produto_de(f"manta sms {t} x {t} cm").nome for t in (100, 90, 97, 92)] == ["100", "90", "100", "90"]
     assert cl.produto_de("manta sms 100 x 100 cm medida 90x90 cm").nome == "100"
+
+
+def test_respeita_o_limite_do_pncp(monkeypatch):
+    agora, dormiu = [100.0], []
+    monkeypatch.setattr("radar.pncp.time.monotonic", lambda: agora[0])
+    monkeypatch.setattr("radar.pncp.time.sleep", lambda s: (dormiu.append(s), agora.__setitem__(0, agora[0] + s)))
+
+    def resposta(cod, **h):
+        return type("R", (), {"status_code": cod, "ok": cod == 200, "headers": h, "json": lambda self: {"ok": 1}})()
+    fila = [resposta(429, **{"Retry-After": "7"}), resposta(429), resposta(429), resposta(200)]
+    api = Pncp(tentativas=1)
+    monkeypatch.setattr(api, "_sessao", lambda: type("S", (), {"get": lambda self, *a, **k: fila.pop(0)})())
+    assert api.get("u") == {"ok": 1} and dormiu == [7, 10, 20]
+    fila[:] = [resposta(429, **{"Retry-After": "50"})]
+    curto = Pncp(tentativas=1, limite=10)
+    monkeypatch.setattr(curto, "_sessao", api._sessao)
+    with pytest.raises(Falha, match="tempo esgotado"):
+        curto.get("u")

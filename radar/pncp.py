@@ -19,15 +19,27 @@ class Pncp:
         self.trabalhadores, self.tentativas, self.espera = trabalhadores, tentativas, espera
         self.fim = time.monotonic() + limite if limite else None  # depois disso, para e deixa o resto para a próxima
         self._local = threading.local()
+        self._livre = 0.0  # quando o PNCP pede calma (429), todas as buscas esperam juntas até aqui
 
     def _sessao(self):
         if not hasattr(self._local, "s"):
             self._local.s = requests.Session()
         return self._local.s
 
+    def _calma(self, resposta, t):
+        """Espera o que o PNCP pediu; sem pedido claro, 5, 10, 20... segundos."""
+        pedido = resposta.headers.get("Retry-After", "")
+        s = min(int(pedido) if pedido.isdigit() else 5 * 2 ** t, 60)
+        self._livre = max(self._livre, time.monotonic() + s)
+
     def get(self, url, **params):
-        erro = None
-        for t in range(self.tentativas):
+        erro, t, recusas = None, 0, 0
+        while t < self.tentativas:
+            falta = self._livre - time.monotonic()
+            if falta > 0:
+                if self.fim and time.monotonic() + falta > self.fim:
+                    raise Falha("tempo esgotado")
+                time.sleep(falta)
             if self.fim and time.monotonic() > self.fim:
                 raise Falha("tempo esgotado")
             try:
@@ -37,11 +49,16 @@ class Pncp:
                 if r.ok:
                     return r.json()
                 erro = f"HTTP {r.status_code}"
+                if r.status_code == 429 and recusas < 8:  # recusa por excesso não gasta tentativa
+                    self._calma(r, min(recusas, 4))
+                    recusas += 1
+                    continue
                 if r.status_code in (400, 422):
                     break
             except (requests.RequestException, ValueError) as e:
                 erro = type(e).__name__
-            time.sleep(self.espera * (t + 1))
+            t += 1
+            time.sleep(self.espera * t)
         raise Falha(f"{url}: {erro}")
 
     def no_ar(self, vezes=5, pausa=20):
