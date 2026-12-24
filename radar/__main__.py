@@ -5,7 +5,7 @@ import time
 from datetime import timedelta
 from pathlib import Path
 
-from . import analise, banco, cliente, coleta, rotina, saida
+from . import analise, banco, cadastro, cliente, coleta, proposta, rotina, saida
 from .pncp import Pncp
 
 
@@ -77,13 +77,37 @@ def _diaria(a):
     return 1 if erros else 0
 
 
+def _cadastrar(a):
+    try:
+        slug, p = cadastro.cadastrar(a.arquivo, atualizar=a.atualizar)
+    except cliente.PerfilInvalido as e:
+        print("Não cadastrei:", e, file=sys.stderr)
+        return 2
+    cl = cliente.carregar(slug)
+    print(f"Cadastrado: {p}")
+    sem = [x.nome for x in cl.produtos if x.custo is None]
+    if sem:
+        print(f"  Sem custo: {', '.join(sem)}. A sugestão desses itens será sempre Avaliar.")
+    if cl.documentos is None:
+        print("  Documentos não informados.")
+    achados = cadastro.encontrados(banco.abrir(a.banco), cl, saida.agora())
+    if any(achados.values()):
+        print("Itens abertos que combinam, no que já foi baixado:")
+        for n, q in achados.items():
+            print(f"  {q:4d}  {n}" + ("" if q else "  (confira as palavras na ficha)"))
+        print("  Confira no painel se são mesmo os produtos da empresa.")
+    print(f"Agora rode: python -m radar historico {slug}  e depois  python -m radar atualizar {slug}")
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="radar", description="Encontra e analisa licitações para um cliente.")
     s = p.add_subparsers(dest="cmd", required=True)
     for n, h in (("atualizar", "busca editais, lê os melhores e gera o painel"),
                  ("historico", "busca preços homologados para comparação"),
                  ("painel", "gera o painel de novo sem acessar a internet"),
-                 ("analise", "gera a análise e a planilha de um edital")):
+                 ("analise", "gera a análise e a planilha de um edital"),
+                 ("proposta", "gera a minuta da proposta em Word com os lances da planilha")):
         q = s.add_parser(n, help=h)
         q.add_argument("cliente")
         q.add_argument("--banco", default="dados/radar.db")
@@ -91,10 +115,16 @@ def main(argv=None):
             q.add_argument("--ler", type=int, default=15, help="quantos editais ler por inteiro (padrão 15)")
         if n == "historico":
             q.add_argument("--dias", type=int, default=120)
-        if n == "analise":
+        if n in ("analise", "proposta"):
             q.add_argument("edital", help="número de controle do PNCP")
         if n in ("atualizar", "historico"):
             q.add_argument("--limite", type=int, help="segundos máximos; o que faltar fica para a próxima vez")
+    q = s.add_parser("ficha", help="cria a ficha em Excel para a empresa preencher")
+    q.add_argument("destino", nargs="?", default="saida/ficha.xlsx")
+    q = s.add_parser("cadastrar", help="cadastra o cliente a partir da ficha preenchida")
+    q.add_argument("arquivo")
+    q.add_argument("--atualizar", action="store_true", help="troca os dados de um cliente que já existe")
+    q.add_argument("--banco", default="dados/radar.db")
     q = s.add_parser("diaria", help="atualiza todos os clientes e resume o que mudou")
     q.add_argument("--banco", default="dados/radar.db")
     q.add_argument("--dias", type=int, default=150)
@@ -103,6 +133,14 @@ def main(argv=None):
     a = p.parse_args(argv)
     if a.cmd == "diaria":
         return _diaria(a)
+    if a.cmd == "ficha":
+        if Path(a.destino).exists():
+            print(f"{a.destino} já existe. Escolha outro nome.", file=sys.stderr)
+            return 2
+        print("Criado:", cadastro.ficha(a.destino))
+        return 0
+    if a.cmd == "cadastrar":
+        return _cadastrar(a)
     try:
         cl = cliente.carregar(a.cliente)
     except cliente.PerfilInvalido as e:
@@ -120,11 +158,23 @@ def main(argv=None):
         t = time.monotonic()
         falhas += _mostrar("Leitura dos editais", coleta.editais(c, api, alvo), t)
     es = analise.analisar(c, cl)
-    if a.cmd == "analise":
+    if a.cmd in ("analise", "proposta"):
         e = next((e for e in es if e["id"] == a.edital), None)
         if not e:
             print("Esse edital não está aberto no banco ou não tem produto do cliente.", file=sys.stderr)
             return 2
+        if a.cmd == "proposta":
+            d = saida.pasta_do_edital(cl, e)
+            try:
+                f, total, avisos = proposta.gerar(cl, e, d / "lance.xlsx", d / "proposta.docx", saida.agora())
+            except proposta.LanceInvalido as x:
+                print("Proposta não gerada:", x, file=sys.stderr)
+                return 2
+            print(f"Criado: {f}\nTotal: R$ {proposta._br(total)}")
+            for x in avisos:
+                print("  Atenção,", x)
+            print("Confira o que está em amarelo. Se o edital tiver modelo de proposta, use o dele.")
+            return 0
         for f in saida.pacote(cl, e):
             print("Criado:", f)
         return 0

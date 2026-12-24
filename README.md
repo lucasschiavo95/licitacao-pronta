@@ -14,7 +14,23 @@ O LibreOffice é opcional. Com ele instalado, a ferramenta também lê editais e
 
 ## Cadastrar um cliente
 
-Copie `clientes/exemplo.json` para `clientes/nome-do-cliente.json`, apague a linha `"ficticio": true` e troque os dados.
+Crie a ficha em Excel e mande para a empresa preencher as células amarelas:
+
+```bash
+python -m radar ficha saida/ficha.xlsx
+```
+
+Com a ficha de volta, cadastre. Se algo estiver errado, a ferramenta lista tudo de uma vez, com aba e linha:
+
+```bash
+python -m radar cadastrar saida/ficha.xlsx
+```
+
+O resultado mostra quantos itens abertos cada produto encontra. Zero costuma ser palavra errada na ficha. Para trocar os dados de quem já está cadastrado, acrescente `--atualizar`; a versão anterior fica em um arquivo `.bak`.
+
+### Ajustar à mão
+
+A ficha gera um arquivo em `clientes/`. Para mexer direto nele, ou criar um sem a ficha, copie `clientes/exemplo.json` para `clientes/nome-do-cliente.json`, apague a linha `"ficticio": true` e troque os dados.
 
 | Campo | O que é |
 |---|---|
@@ -26,6 +42,7 @@ Copie `clientes/exemplo.json` para `clientes/nome-do-cliente.json`, apague a lin
 | `produtos` → `excluir` | Palavras inteiras que descartam o item. Termine com `*` para aceitar qualquer final. |
 | `produtos` → `medidas` | Só aceita itens com medida até 10% diferente. |
 | `produtos` → `custo` | Custo de **uma unidade** (uma luva, não a caixa). Use `null` se não souber. |
+| `empresa` | Razão social, CNPJ, contatos e quem assina. Só vão para a proposta. |
 | `documentos` | Tipo e validade (`AAAA-MM-DD`). Sem `validade`, conta como em dia. |
 
 ## Usar
@@ -48,6 +65,14 @@ Abra `saida/exemplo/painel.html`. Para gerar a análise e a planilha de lance de
 python -m radar analise exemplo 28606630000123-1-000135/2026
 ```
 
+Na `lance.xlsx`, preencha as células amarelas: impostos, frete, custo, lance, marca e registro na Anvisa. Rodar a análise de novo não apaga o que foi preenchido; a versão nova sai como `lance-novo.xlsx`. Depois, gere a minuta da proposta em Word:
+
+```bash
+python -m radar proposta exemplo 28606630000123-1-000135/2026
+```
+
+Só entram os itens com lance. Lance acima do teto interrompe a geração; abaixo do mínimo da empresa ou de 50% do teto, gera um aviso. O que falta preencher ou conferir fica em amarelo no Word. **Se o edital trouxer um modelo de proposta, use o modelo dele.**
+
 Se a internet ou o PNCP falhar, rode de novo: só o que faltou é buscado. `--limite 60` interrompe depois de 60 segundos e guarda o que já veio.
 
 ### Quando ainda não há custo nem documentos
@@ -68,7 +93,7 @@ A rotina em `.github/workflows/radar.yml` roda no GitHub todos os dias por volta
 
 Para rodar na hora, abra **Actions**, escolha **Radar diário** e clique em **Run workflow**. No computador, use `python -m radar diaria`; o resumo fica em `saida/resumo.md`.
 
-O GitHub pode atrasar a execução em alguns minutos. Se ela falhar, ele avisa por e-mail.
+O GitHub pode atrasar a execução em algumas horas. Se ela falhar, ele avisa por e-mail.
 
 ## Como a sugestão é feita
 
@@ -84,7 +109,7 @@ O painel também avisa quando o mesmo órgão já tentou comprar o produto e nin
 - Não lê PDF digitalizado como imagem; avisa quais são.
 - Usa a descrição do PNCP, que às vezes diverge do termo de referência. Confira medida e gramatura.
 - Conta feriados nacionais, não os municipais nem recessos.
-- Não envia proposta nem dá lance.
+- Escreve a minuta da proposta, mas não assina, não envia nem dá lance.
 
 ## Privacidade
 

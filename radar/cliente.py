@@ -52,6 +52,7 @@ class Cliente:
         self.slug, self.nome, self.ufs = slug, d["nome"], d["ufs"]
         self.ficticio = bool(d.get("ficticio"))
         self.aviso = d.get("aviso") or ("Cliente de demonstração: custos e documentos são inventados." if self.ficticio else "")
+        self.empresa = d.get("empresa") or {}  # razão social, CNPJ e contatos, só para a proposta
         self.porte = d.get("porte", "ME/EPP")
         self.margem = d.get("margem_minima", 0.2)
         if not 0 <= self.margem < 1:
