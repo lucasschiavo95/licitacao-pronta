@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import pytest
 import requests
@@ -126,7 +126,8 @@ def test_comandos_atualizar_historico_e_painel(tmp_path, monkeypatch):
     (tmp_path / "clientes/b.json").write_text('{"nome":"B","ufs":["RJ"],"produtos":[{"nome":"L","termos":["lencol"]}]}')
     monkeypatch.setattr(cli.coleta, "historico", lambda *a: {"falhas": []})
     monkeypatch.setattr(cli.coleta, "editais", lambda *a: {"falhas": []})
-    monkeypatch.setattr(cli.coleta, "abertas", lambda *a: {"editais": 1, "falhas": []})
+    monkeypatch.setattr(cli.coleta, "abertas", lambda c, *a: c.execute("insert or ignore into compras(id) values('x')") and c.commit() or {"editais": 1, "falhas": []})
+    assert cli.main(["painel", "b"]) == 2 and not (tmp_path / "saida/b").exists()  # sem editais baixados, não gera painel vazio
     assert [cli.main([x, "b"]) for x in ("historico", "atualizar", "painel")] == [0, 0, 0]
     assert (tmp_path / "saida/b/painel.html").exists()
 
@@ -160,7 +161,8 @@ def test_sem_custo_compara_com_a_ultima_venda():
     e = analise.analisar(c, cl, AGORA)[0]
     assert e["decisao"] == analise.AVALIAR and "50% acima" in e["motivo"] and "Resende, 10/2026" in e["motivo"]
     assert {x["situacao"] for x in e["documentos"]} == {"não informado"}
-    assert "R$ 2,00" not in saida._html(saida._sem_custo(e), "x") and "vendeu_por" not in saida._html(saida._sem_custo(e), "x")
+    dados = saida._html(saida._sem_custo(e), "x").split('id="d" type="application/json">')[1].split("</script>")[0]
+    assert '"itens"' in dados and "R$ 2,00" not in dados and "vendeu_por" not in dados
     assert "falta" not in rotina._linha(e).replace("Falta o custo", "")
 
 
@@ -252,3 +254,72 @@ def test_dia_da_busca_e_dias_velhos_sao_buscados_de_novo():
     assert v == [date(2026, 12, 4), date(2026, 12, 2)]
     v = cli.coleta._dias_a_buscar(c, "RJ", date(2026, 12, 1), date(2026, 12, 3), 1)
     assert v[:2] == [date(2026, 12, 1), date(2026, 12, 2)]
+
+
+def _perfis(tmp_path, monkeypatch, *nomes):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "clientes").mkdir()
+    for n in nomes:
+        (tmp_path / f"clientes/{n}.json").write_text('{"nome":"B","ufs":["RJ"],"produtos":[{"nome":"L","termos":["lencol"]}]}')
+
+
+def test_sem_comando_mostra_o_proximo_passo(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    assert cli.main([]) == 0 and "ficha saida/ficha.xlsx" in capsys.readouterr().out
+    _perfis(tmp_path, monkeypatch, "exemplo", "acme")
+    assert cli.main([]) == 0
+    t = capsys.readouterr().out
+    assert "atualizar acme" in t and "exemplo" not in t
+
+
+def test_cliente_unico_nao_precisa_ser_dito(tmp_path, monkeypatch, capsys):
+    _perfis(tmp_path, monkeypatch, "exemplo", "acme")
+    assert cli.main(["painel"]) == 2 and "atualizar acme" in capsys.readouterr().err
+    (tmp_path / "clientes/beta.json").write_text((tmp_path / "clientes/acme.json").read_text())
+    with pytest.raises(SystemExit):
+        cli.main(["painel"])
+    assert "acme, beta" in capsys.readouterr().err
+    assert cli.main(["painel", "nao-existe"]) == 2 and "acme, beta" in capsys.readouterr().err
+
+
+def test_edital_aceita_numero_ou_link():
+    x = "28606630000123-1-000135/2026"
+    assert cli._id_do_edital(x) == x == cli._id_do_edital("https://pncp.gov.br/app/editais/28606630000123/2026/135")
+    assert cli._id_do_edital("135/2026") is None
+
+
+def test_erros_de_digitacao_em_portugues(tmp_path, monkeypatch, capsys):
+    _perfis(tmp_path, monkeypatch, "acme")
+    for args, diz in ((["atualiza"], "não conheço"), (["cadastrar"], "faltou informar"), (["analise"], "faltou o edital"),
+                      (["analise", "acme", "135"], "não reconheci"), (["atualizar", "--limite", "x"], "esperava um número")):
+        with pytest.raises(SystemExit):
+            cli.main(args)
+        e = capsys.readouterr().err
+        assert diz in e and "error" not in e and "usage" not in e
+    assert cli.main(["cadastrar", "nada.xlsx"]) == 2 and "não achei o arquivo" in capsys.readouterr().err
+
+
+def test_painel_refaz_a_sugestao_com_os_custos_digitados(tmp_path):
+    """A tela repete em JavaScript as regras de analise.py. Só roda onde houver Node com Playwright."""
+    import json, shutil, subprocess
+    from pathlib import Path
+    from radar import cliente
+    if not shutil.which("node") or subprocess.run(["node", "-e", "require('playwright')"], capture_output=True).returncode:
+        pytest.skip("sem Node com Playwright")
+    hoje = saida.agora()
+    casos = [("Luva", 1, .5), ("Lençol", 10, 1), ("Gaze", 10, 9), ("Máscara", 10, 12), ("Touca", 10, None)]
+    c = banco.abrir(tmp_path / "r.db")
+    for n, (nome, teto, _) in enumerate(casos, 1):
+        c.execute("insert into compras(id,cnpj,ano,seq,orgao,unidade,municipio,uf,objeto,situacao,encerra) values(?,?,?,?,?,?,?,?,?,1,?)",
+                  (f"c{n}", str(n), 2026, n, f"ÓRGÃO {n}", "", "Resende", "RJ", nome, (hoje + timedelta(days=30)).isoformat(timespec="seconds")))
+        c.execute("insert into itens(compra,n,descricao,qtd,unidade,unitario,situacao) values(?,1,?,100,'UNIDADE',?,1)", (f"c{n}", nome, teto))
+    perfil = lambda com: cliente.Cliente(dict(nome="Teste", ufs=["RJ"], margem_minima=.25, produtos=[
+        dict(nome=n, termos=[n], custo=x if com else None) for n, _, x in casos]), "teste")
+    html = saida.painel(perfil(False), analise.analisar(c, perfil(False)), c, pasta=tmp_path)
+    g = tmp_path / "g.json"
+    es = analise.analisar(c, perfil(True))
+    assert sorted(e["decisao"] for e in es) == ["Avaliar", "Avaliar", "Descartar", "Descartar", "Disputar"]
+    g.write_text(json.dumps(dict(custos={n: x for n, _, x in casos if x}, editais=[{k: e[k] for k in ("id", "decisao", "motivo")} for e in es])))
+    folha = saida.pacote(perfil(True), es[0], pasta=tmp_path)[0]
+    r = subprocess.run(["node", str(Path(__file__).with_name("painel.js")), str(html), str(g), str(folha)], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stdout + r.stderr

@@ -2,15 +2,37 @@
 
 Encontra licitações abertas no PNCP que combinam com o que uma empresa vende, compara os preços, lê o edital e confere os documentos. Usa só dados públicos, sem senha.
 
-## Instalar
+![Painel com os editais abertos, a sugestão, o motivo e o prazo de cada um](docs/painel.png)
 
-Precisa de Python 3.10 ou mais novo.
+## Comece aqui
+
+Precisa de Python 3.10 ou mais novo. Baixe o projeto e, na pasta dele, instale:
 
 ```bash
 pip install -r requirements.txt
 ```
 
+Gere o primeiro painel com a empresa de exemplo. Leva alguns minutos:
+
+```bash
+python -m radar atualizar
+```
+
+Abra no navegador o arquivo que aparece no fim, `saida/exemplo/painel.html`. A qualquer momento, este comando mostra a situação e o próximo passo:
+
+```bash
+python -m radar
+```
+
 O LibreOffice é opcional. Com ele instalado, a ferramenta também lê editais em Word antigo (`.doc`).
+
+## O painel
+
+- **Lista:** os editais que combinam com a empresa, primeiro os sugeridos para disputar, sempre do prazo mais próximo ao mais distante. Cada um traz o motivo da sugestão.
+- **Edital:** abre com "O que fazer agora", em ordem de data. Depois vêm os itens com os preços já homologados, o que o edital diz, com trecho e página, e os documentos.
+- **Custos:** digite quanto a empresa paga por unidade e a sugestão muda na hora. Os valores ficam só naquele navegador; para a rotina diária usá-los, coloque-os na ficha.
+
+Os dias que faltam são recalculados quando o painel é aberto. Os editais, só quando ele é atualizado.
 
 ## Cadastrar um cliente
 
@@ -47,28 +69,30 @@ A ficha gera um arquivo em `clientes/`. Para mexer direto nele, ou criar um sem 
 
 ## Usar
 
+Com um só cliente cadastrado, não precisa dizer o nome dele. Com mais de um, escreva o nome depois do comando: `python -m radar atualizar acme`.
+
 Na primeira vez, traga os preços já homologados. Leva alguns minutos:
 
 ```bash
-python -m radar historico exemplo
+python -m radar historico
 ```
 
 Todo dia, busque os editais e gere o painel:
 
 ```bash
-python -m radar atualizar exemplo
+python -m radar atualizar
 ```
 
-Abra `saida/exemplo/painel.html`. Para gerar a análise e a planilha de lance de um edital, use o número que aparece no PNCP:
+Para gerar a análise e a planilha de lance de um edital, use o número que aparece no painel ou o link da página dele no PNCP:
 
 ```bash
-python -m radar analise exemplo 28606630000123-1-000135/2026
+python -m radar analise https://pncp.gov.br/app/editais/28606630000123/2026/135
 ```
 
 Na `lance.xlsx`, preencha as células amarelas: impostos, frete, custo, lance, marca e registro na Anvisa. Rodar a análise de novo não apaga o que foi preenchido; a versão nova sai como `lance-novo.xlsx`. Depois, gere a minuta da proposta em Word:
 
 ```bash
-python -m radar proposta exemplo 28606630000123-1-000135/2026
+python -m radar proposta 28606630000123-1-000135/2026
 ```
 
 Só entram os itens com lance. Lance acima do teto interrompe a geração; abaixo do mínimo da empresa ou de 50% do teto, gera um aviso. O que falta preencher ou conferir fica em amarelo no Word. **Se o edital trouxer um modelo de proposta, use o modelo dele.**
@@ -121,3 +145,5 @@ A pasta `clientes/` guarda custos. Só o cliente de exemplo vai para o repositó
 pip install pytest
 python -m pytest -q
 ```
+
+Um dos testes abre o painel em um navegador e confere se a sugestão calculada na tela é igual à do programa. Ele precisa de Node com Playwright; sem isso, é pulado.

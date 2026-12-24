@@ -148,6 +148,8 @@ def ler(arquivo):
     """Devolve (slug, perfil). Junta todos os problemas numa mensagem só, com aba e linha."""
     try:
         wb = load_workbook(arquivo, data_only=True)
+    except FileNotFoundError:
+        raise PerfilInvalido(f"não achei o arquivo {arquivo}")
     except Exception as e:
         raise PerfilInvalido(f"não consegui abrir {arquivo}: {e}")
     faltam = {"Empresa", "Produtos", "Documentos"} - set(wb.sheetnames)

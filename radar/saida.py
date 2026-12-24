@@ -8,6 +8,8 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
+from . import prazos
+
 BRASILIA = timezone(timedelta(hours=-3))
 MODELO = Path(__file__).with_name("modelo.html")
 
@@ -25,7 +27,8 @@ def _html(dados, titulo):
 
 
 def _dados(cl, es, **k):
-    return dict(cliente=cl.nome, aviso=cl.aviso, margem=cl.margem, gerado=datetime.now(BRASILIA).strftime("%Y-%m-%dT%H:%M"), fuso="Brasília",
+    ano = agora().year  # o painel recalcula os dias úteis quando é aberto
+    return dict(feriados=sorted(d.isoformat() for x in (ano, ano + 1) for d in prazos.feriados(x)), cliente=cl.nome, aviso=cl.aviso, margem=cl.margem, gerado=datetime.now(BRASILIA).strftime("%Y-%m-%dT%H:%M"), fuso="Brasília",
                 editais=es, **k)
 
 
