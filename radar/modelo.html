@@ -69,7 +69,8 @@ const un1=(u,q)=>{u=(u||"").trim().toLowerCase();return q!==1&&/^(unidade|pacote
 // O que a pessoa digita e marca aqui fica neste aparelho. Dentro do claude.ai fica também na conta dela, e aí vale em todos os aparelhos
 const le=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}},poe=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const K={custos:"radar-custos-"+D.cliente,marcas:"radar-marcas-"+D.cliente,envio:"radar-envio-"+D.cliente},serve={custos:v=>typeof v==="number"&&v>0,marcas:v=>v==="sim"||v==="nao"};
-const meu={custos:le(K.custos)||{},marcas:le(K.marcas)||{}},novo=!le(K.envio),envio=le(K.envio)||{},guarda=poe("radar-teste",1); // envio: o que ainda não chegou à conta. 1 vale mais que a conta; 0, só se a conta não tiver
+const limpo=c=>Object.fromEntries(Object.entries(le(K[c])||{}).filter(([,v])=>serve[c](v))); // o que estiver estragado é ignorado
+const meu={custos:limpo("custos"),marcas:limpo("marcas")},novo=!le(K.envio),envio=le(K.envio)||{},guarda=poe("radar-teste",1); // envio: o que ainda não chegou à conta. 1 vale mais que a conta; 0, só se a conta não tiver
 const {custos,marcas}=meu;if(novo){for(const c in meu)for(const k in meu[c])envio[c+"/"+k]=0;poe(K.envio,envio)}
 let conta_=null,naConta=false,adiado=false;const espera={},indo={};
 function muda(col,k,v){if(v==null)delete meu[col][k];else meu[col][k]=v;poe(K[col],meu[col]);envio[col+"/"+k]=1;poe(K.envio,envio);manda(col,k)}

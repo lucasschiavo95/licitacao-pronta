@@ -39,6 +39,10 @@ async function marcas(b, erros) {
   quer(await cartoes(s) === 1, "o filtro Não interessa não mostra o recusado");
   await s.locator("button.e").click(); await s.getByRole("button", { name: "Não interessa" }).click(); await volta(s);
   quer(await cartoes(s) === n && !await s.getByRole("button", { name: /Não interessa/ }).count(), "desmarcar não trouxe de volta");
+  // Dado estragado no navegador é ignorado
+  await s.evaluate(() => { const d = JSON.parse(document.getElementById("d").textContent), t = {}; for (const e of d.editais) for (const i of e.itens) t[i.produto] = "abc"; localStorage.setItem("radar-custos-" + d.cliente, JSON.stringify(t)); });
+  await s.reload(); await s.locator(".acoes button").first().click();
+  quer(!/abc|NaN/.test(await s.locator("main").innerText()) && !(await s.$$eval(".custo input", x => x.map(q => q.value))).includes("abc"), "custo estragado entrou na conta");
   // Com conta: um aparelho vê o que o outro fez
   const conta = { docs: {} }, x = await aparelho(b, erros, conta), y = await aparelho(b, erros, conta);
   await x.locator("button.e").first().click(); await x.getByRole("button", { name: "Não interessa" }).click();
