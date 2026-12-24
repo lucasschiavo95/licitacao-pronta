@@ -103,6 +103,15 @@ async function marcas(b, erros) {
   const tela = await p.$$eval(".e", es => es.map(e => ({ ...e.dataset })));
   if (tela.length !== editais.length) erros.push(`${tela.length} editais na tela, ${editais.length} no Python`);
   for (const e of editais) { const t = tela.find(x => x.id === e.id); if (!t || t.decisao !== e.decisao || limpo(t.motivo) !== limpo(e.motivo)) erros.push(`${e.id}: ${e.decisao}, ${e.motivo}; na tela ${t?.decisao}, ${t?.motivo}`); }
+  // "Vale se você paga até": nesse custo o item cabe; um pouco acima, não
+  await p.evaluate(() => localStorage.clear()); await p.reload();
+  await custosDe(p);
+  for (const it of await p.locator(".it").all()) {
+    if (!await it.locator(".ate b").count()) continue;
+    const t = await it.locator(".ate b").innerText(), v = +t.replace(/[^\d,]/g, "").replace(",", "."), q = it.locator(".custo>input"), cabe = async c => { await q.fill(String(+c.toFixed(6)).replace(".", ",")); return await it.locator(".ed .cabe").count() > 0; };
+    if (!await cabe(v) || await cabe(v + (v < .1 ? .00015 : .015))) erros.push(`limite de custo errado: ${await it.locator("h3").innerText()}, ${t}`);
+  }
+  await p.evaluate(() => localStorage.clear()); await p.reload(); await volta(p);
   // Uso comum: um campo de custo por produto, apagar volta ao custo que vale, abas e Próximo funcionam em todos
   await p.evaluate(() => localStorage.clear()); await p.reload();
   const inicio = await nome(p), n = await cartoes(p);
@@ -128,7 +137,7 @@ async function marcas(b, erros) {
     await p.goto("file://" + analise);
     const t = await p.locator("body").innerText();
     if (!/O que fazer/.test(t) || !/Documentos na data/.test(t)) erros.push("a análise não abriu inteira");
-    if (/custo|margem|sugestão|menor lance/i.test(t)) erros.push("a análise mostra custo, margem ou sugestão");
+    if (/custo|margem|sugestão|menor lance|você paga|já vendeu/i.test(t)) erros.push("a análise mostra custo, margem ou sugestão");
     if (await p.locator("button, input, textarea").count()) erros.push("a análise tem botões");
   }
   await b.close();

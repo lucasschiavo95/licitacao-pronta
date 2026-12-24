@@ -423,6 +423,16 @@ def test_prova_da_amostra_mostra_quem_pede():
     assert x["estado"] == "exige" and x["provas"][0]["item"] == "8.16"
 
 
+def test_sobra_exata_da_margem_minima_cabe():
+    cl = carregar("exemplo")
+    cl.margem = 0.2
+    p = next(p for p in cl.produtos if p.nome == "Avental descartável")
+    p.custo = 4.08  # 80% de 5,10
+    x = dict(n=1, descricao="Avental descartável, SMS, manga longa", qtd=10, unidade="Unidade", unitario=5.1, sigiloso=0, beneficio=0)
+    i = analise._item(x, cl, {p.nome: []}, dict(id="x"))
+    assert i["situacao"] == "cabe", i["motivo"]
+
+
 def test_painel_mostra_a_hora_da_busca_e_nao_a_do_arquivo(tmp_path):
     class Api:
         cai, itens = False, None

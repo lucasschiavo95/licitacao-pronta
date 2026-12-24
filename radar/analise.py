@@ -44,7 +44,7 @@ def _item(x, cliente, base, compra):
     elif teto > ESTRANHO * p.custo:
         s, motivo = "conferir", (f"O teto é {teto / p.custo:.0f} vezes o seu custo. Confira se a unidade é mesmo "
                                  "uma peça e se o produto é o mesmo.")
-    elif margem < cliente.margem:
+    elif round(margem, 9) < cliente.margem:  # sobra exata não é recusada por arredondamento
         s, motivo = "fora", (f"O teto fica abaixo do custo de {reais(p.custo)}." if margem < 0 else
                              f"Sobram {margem:.0%} no teto, menos que o mínimo de {cliente.margem:.0%}.")
     else:
