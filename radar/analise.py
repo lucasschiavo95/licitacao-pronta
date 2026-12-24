@@ -38,7 +38,7 @@ def _item(x, cliente, base, compra):
     elif sigiloso:
         s, motivo = "conferir", "O orçamento é sigiloso ou não foi informado."
     elif not n:
-        s, motivo = "conferir", f"O PNCP não diz quantas unidades há em cada {normalizar(x['unidade']) or 'embalagem'}."
+        s, motivo = "conferir", f"O PNCP não diz quantas unidades há em cada {normalizar(x['unidade']).removesuffix(' un') or 'embalagem'}."
     elif margem is None:
         s, motivo = "conferir", _sem_custo(teto, p.vendeu_por)
     elif teto > ESTRANHO * p.custo:

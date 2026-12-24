@@ -23,62 +23,71 @@ async function aparelho(b, erros, conta) {
   await p.goto("file://" + pagina);
   return p;
 }
+const nome = p => p.locator("h1").textContent(), cartoes = p => p.locator(".e").count();
+const abreEdital = async (p, i) => { await p.locator(".e .abre").nth(i).click(); await p.locator("[role=tablist]").waitFor(); };
+const volta = async p => { await p.locator("header .volta").click(); await p.waitForFunction(() => !document.querySelector("header .volta")); };
+const custosDe = async p => { await p.getByRole("button", { name: "Custos", exact: true }).click(); await p.locator("h1", { hasText: "Seus custos" }).waitFor(); };
+const guardado = (p, o, v) => p.waitForFunction(([o, v]) => Object.values(JSON.parse(localStorage.getItem(`radar-${o}-` + JSON.parse(document.getElementById("d").textContent).cliente) || "{}")).includes(v), [o, v]);
 async function marcas(b, erros) {
-  const quer = (ok, t) => { if (!ok) erros.push("marcas: " + t); }, cartoes = p => p.locator("button.e").count(), volta = async p => { await p.locator(".topo button").click(); await p.locator("h1").filter({ hasNotText: "Seus custos" }).waitFor(); await p.waitForFunction(() => !document.querySelector(".topo")); };
+  const quer = (ok, t) => { if (!ok) erros.push("marcas: " + t); }, marca = (p, t) => p.locator(".pe").getByRole("button", { name: t }).click();
   // Sem conta: vale no aparelho
-  const s = await aparelho(b, erros), n = await cartoes(s);
-  const nome = await s.locator("button.e h3").nth(1).textContent();
-  await s.locator("button.e").nth(1).click(); await s.getByRole("button", { name: "Vou disputar" }).click(); await volta(s);
-  quer(await s.locator("button.e h3").first().textContent() === nome && await s.locator("button.e .marca").count() === 1, "o marcado não foi para o começo");
-  await s.locator("button.e").nth(1).click(); await s.getByRole("button", { name: "Não interessa" }).click();
-  await s.getByRole("button", { name: "Ver o próximo edital" }).click(); await volta(s);
+  const s = await aparelho(b, erros), n = await cartoes(s), qual = await s.locator(".e").nth(1).getAttribute("data-id");
+  await abreEdital(s, 1); await marca(s, "Vou disputar"); await volta(s);
+  quer(await s.locator(".e").first().getAttribute("data-id") === qual && await s.locator(".e.sim").count() === 1, "o marcado não foi para o começo");
+  await abreEdital(s, 1); const de = await s.url(); await marca(s, "Não interessa");
+  quer(s.url() !== de, "recusar não levou ao próximo"); await volta(s);
   quer(await cartoes(s) === n - 1, "o recusado continua na lista");
   await s.reload();
   quer(await cartoes(s) === n - 1, "a marca se perdeu ao recarregar");
-  await s.getByRole("button", { name: "Não interessa (1)" }).click();
+  await s.locator(".fil").getByRole("button", { name: "Não interessa 1" }).click();
   quer(await cartoes(s) === 1, "o filtro Não interessa não mostra o recusado");
-  await s.locator("button.e").click(); await s.getByRole("button", { name: "Não interessa" }).click(); await volta(s);
-  quer(await cartoes(s) === n && !await s.getByRole("button", { name: /Não interessa/ }).count(), "desmarcar não trouxe de volta");
+  await s.locator(".e .lado button").click();
+  quer(await cartoes(s) === n && !await s.locator(".fil").getByRole("button", { name: /Não interessa/ }).count(), "desmarcar não trouxe de volta");
+  await s.locator(".e .lado button").last().click();
+  quer(await cartoes(s) === n - 1, "recusar pelo cartão não funcionou");
+  await s.getByRole("button", { name: "Desfazer" }).click();
+  quer(await cartoes(s) === n, "Desfazer não trouxe de volta");
+  // Documentos: marcar vale depois de recarregar
+  await abreEdital(s, 0); await s.locator("#aba-docs").click();
+  const caixa = s.locator(".docs input").first(), txt = () => s.locator("#aba-docs").innerText(), antes = await txt();
+  await caixa.check(); quer(await txt() !== antes, "a contagem de documentos não mudou");
+  await s.reload(); await s.locator("#aba-docs").click(); quer(await caixa.isChecked(), "o documento marcado se perdeu"); await volta(s);
   // Dado estragado no navegador é ignorado
   await s.evaluate(() => { const d = JSON.parse(document.getElementById("d").textContent), t = {}; for (const e of d.editais) for (const i of e.itens) t[i.produto] = "abc"; localStorage.setItem("radar-custos-" + d.cliente, JSON.stringify(t)); });
-  await s.reload(); await s.locator(".acoes button").first().click();
+  await s.reload(); await custosDe(s);
   quer(!/abc|NaN/.test(await s.locator("main").innerText()) && !(await s.$$eval(".custo input", x => x.map(q => q.value))).includes("abc"), "custo estragado entrou na conta");
   // Com conta: um aparelho vê o que o outro fez
   const conta = { docs: {} }, x = await aparelho(b, erros, conta), y = await aparelho(b, erros, conta);
-  await x.locator("button.e").first().click(); await x.getByRole("button", { name: "Não interessa" }).click();
-  await y.waitForFunction(n => document.querySelectorAll("button.e").length === n - 1, n);
-  await y.locator(".acoes button").first().click(); await y.locator(".custo input").first().fill("3,21"); await y.locator(".custo input").first().blur();
-  await x.waitForFunction(() => Object.values(JSON.parse(localStorage.getItem("radar-custos-" + JSON.parse(document.getElementById("d").textContent).cliente) || "{}")).includes(3.21));
+  await abreEdital(x, 0); await marca(x, "Não interessa"); await volta(x);
+  await y.waitForFunction(n => document.querySelectorAll(".e").length === n - 1, n);
+  await custosDe(y); await y.locator(".custo input").first().fill("3,21"); await y.locator(".custo input").first().blur();
+  await guardado(x, "custos", 3.21);
   quer(/na sua conta/.test(await y.locator(".onde").textContent()), "não diz que ficou na conta");
   // Conta fora do ar: fica pendente e segue na próxima abertura, sem ser apagado pelo que está na conta
-  await volta(x); conta.fora = true;
-  await x.locator("button.e").first().click(); await x.getByRole("button", { name: "Vou disputar" }).click(); await x.waitForTimeout(900);
-  conta.fora = false; await x.reload();
-  await y.waitForFunction(() => Object.values(JSON.parse(localStorage.getItem("radar-marcas-" + JSON.parse(document.getElementById("d").textContent).cliente) || "{}")).includes("sim"));
+  conta.fora = true; await abreEdital(x, 0); await marca(x, "Vou disputar"); await x.waitForTimeout(900);
+  conta.fora = false; await x.reload(); await guardado(y, "marcas", "sim");
 }
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(), erros = [];
   p.setDefaultTimeout(8000);
   p.on("pageerror", e => erros.push(e.message));
   await p.goto("file://" + pagina);
-  await p.locator(".acoes button").first().click();
+  await custosDe(p);
   for (const [produto, valor] of Object.entries(custos)) {
     const campo = p.locator(".it", { has: p.getByRole("heading", { name: produto, exact: true }) }).locator("input");
     if (await campo.count()) await campo.fill(String(valor).replace(".", ","));
   }
   await p.reload(); // os custos continuam depois de recarregar
-  await p.goBack().catch(() => {});
   await p.goto("about:blank"); await p.goto("file://" + pagina);
-  const tela = await p.$$eval("button.e", es => es.map(e => [e.querySelector(".tag").textContent, e.querySelector("h3").textContent, e.querySelectorAll("p")[1].textContent]));
-  const conta = (l, d) => l.filter(x => x === d).length, ds = ["Disputar", "Avaliar", "Descartar"];
-  const a = ds.map(d => conta(tela.map(x => x[0]), d)), c = ds.map(d => conta(editais.map(x => x.decisao), d));
-  if (String(a) !== String(c)) erros.push(`decisões ${a} na tela, ${c} no Python`);
-  for (const e of editais) if (!tela.some(x => x[0] === e.decisao && limpo(x[2]).startsWith(limpo(e.motivo)))) erros.push(`${e.id}: ${e.decisao}, ${e.motivo}`);
-  // Uso comum: cada produto tem um campo de custo só, apagar volta ao custo que vale, e os botões dizem para onde vão
+  const tela = await p.$$eval(".e", es => es.map(e => ({ ...e.dataset })));
+  if (tela.length !== editais.length) erros.push(`${tela.length} editais na tela, ${editais.length} no Python`);
+  for (const e of editais) { const t = tela.find(x => x.id === e.id); if (!t || t.decisao !== e.decisao || limpo(t.motivo) !== limpo(e.motivo)) erros.push(`${e.id}: ${e.decisao}, ${e.motivo}; na tela ${t?.decisao}, ${t?.motivo}`); }
+  // Uso comum: um campo de custo por produto, apagar volta ao custo que vale, abas e Próximo funcionam em todos
   await p.evaluate(() => localStorage.clear()); await p.reload();
-  const titulo = () => p.locator("h1").textContent(), inicio = await titulo(), n = await p.locator("button.e").count();
+  const inicio = await nome(p), n = await cartoes(p);
   for (let i = 0; i < n; i++) {
-    await p.locator("button.e").nth(i).click();
+    await abreEdital(p, i);
+    for (const a of ["exig", "docs", "resumo", "preco"]) { await p.locator("#aba-" + a).click(); if (await p.locator("[role=tabpanel]:visible").count() !== 1 || !(await p.locator("#parte-" + a).innerText()).trim()) erros.push(`aba ${a} vazia ou misturada`); }
     const ids = await p.$$eval(".custo input", x => x.map(q => q.id));
     if (new Set(ids).size !== ids.length) erros.push("campo de custo repetido no edital");
     for (const q of await p.locator(".custo input").all()) {
@@ -86,18 +95,20 @@ async function marcas(b, erros) {
       await q.fill(""); await q.blur();
       if (await q.inputValue() !== antes) erros.push("campo vazio com custo valendo");
     }
-    const prox = p.locator(".fimpag button", { hasText: "Próximo" });
+    const prox = p.locator("header button", { hasText: "Próximo" });
     if (await prox.count() !== (i < n - 1 ? 1 : 0)) erros.push(`botão Próximo errado no edital ${i + 1}`);
-    if (await prox.count()) { const de = await p.url(); await prox.click(); if (p.url() === de) erros.push("Próximo não mudou de edital"); }
-    await p.locator(".topo button").click(); await p.waitForFunction(() => document.querySelector("button.e"));
+    if (await prox.count()) { const de = p.url(); await prox.click(); if (p.url() === de) erros.push("Próximo não mudou de edital"); }
+    await volta(p);
   }
-  if (await titulo() !== inicio) erros.push("a lista mudou sem mexer em custo");
+  if (await nome(p) !== inicio) erros.push("a lista mudou sem mexer em custo");
+  await p.getByRole("button", { name: "Ajuda" }).click(); if (!/margem mínima/.test(await p.locator("dialog").innerText())) erros.push("a ajuda não abriu"); await p.keyboard.press("Escape");
   await marcas(b, erros);
   if (analise) {
     await p.goto("file://" + analise);
     const t = await p.locator("body").innerText();
-    if (!/O que fazer agora/.test(t) || !/Documentos na data/.test(t)) erros.push("a análise não abriu inteira");
+    if (!/O que fazer/.test(t) || !/Documentos na data/.test(t)) erros.push("a análise não abriu inteira");
     if (/custo|margem|sugestão/i.test(t)) erros.push("a análise mostra custo, margem ou sugestão");
+    if (await p.locator("button, input").count()) erros.push("a análise tem botões");
   }
   await b.close();
   console.log(erros.length ? erros.join("\n") : `ok: ${editais.length} editais`);

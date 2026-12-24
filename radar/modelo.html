@@ -1,43 +1,59 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>__TITULO__</title>
-<meta name="claude:search" content="Radar de licitações públicas para uma distribuidora: lista de editais abertos com sugestão de disputar, avaliar ou descartar. A pessoa ordena por prazo ou valor, digita os custos dos produtos, marca os que vai disputar e os que não interessam, abre cada edital e vê o que fazer, os preços já homologados, as exigências e os documentos. Também chamado de painel ou monitor de licitações.">
+<meta name="claude:search" content="Radar de licitações públicas para uma distribuidora: editais abertos em cartões por data, com sugestão de disputar, avaliar ou descartar. A pessoa digita os custos dos produtos, marca os editais que vai disputar e, em cada um, segue os passos, compara preços com o mercado, vê as exigências e confere a lista de documentos. Também chamado de painel ou monitor de licitações.">
 <meta name="description" content="Radar de licitações públicas para uma distribuidora. Lista os editais abertos que combinam com os produtos do cliente, com sugestão de disputar, avaliar ou descartar, preços homologados para comparação, exigências do edital com trecho e página, prazos e documentos.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#131a2b,#eef1f8);--mut:light-dark(#525c72,#a9b3c9);--line:light-dark(#d5dae5,#2a3656);--band:light-dark(#0b1f4b,#0f1a38);--hot:light-dark(#d50e58,#ff5c97);--blue:light-dark(#2a6fdb,#4d8af0);--soft:light-dark(#f2f5fb,#111c3b);--ok:light-dark(#0b6b3a,#5fd39a);--fill:light-dark(#0b1f4b,#eef1f8);--inv:light-dark(#fff,#0b1f4b)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1020);--ink:light-dark(#10182b,#eef1f8);--mut:light-dark(#4d566b,#aab3c8);--line:light-dark(#dcdfe6,#2b3550);--soft:light-dark(#f4f4f1,#141c31);--marca:light-dark(#0b1f4b,#1b2c5c);--blue:light-dark(#1d5fd1,#7aa9ff);--hot:light-dark(#c70d50,#ff6b9f);--ok:light-dark(#0a6a39,#63d69d);--okf:light-dark(#dff3e7,#123524);--blf:light-dark(#e4edfd,#172a52);--hof:light-dark(#fde5ee,#451329);--btn:light-dark(#0b1f4b,#eef1f8);--inv:light-dark(#fff,#0b1f4b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",Arial,sans-serif;overflow-x:clip}
-header,main,footer{padding:clamp(20px,3vw,36px) max(4vw,16px)}header>*,main>*,footer>*{max-width:1120px;margin-inline:auto}
-header{background:var(--band);color:#fff}header p{color:#d9e0f0;margin:8px auto 0}
-h1,h2,h3{font-family:"Red Hat Display",Arial,sans-serif;line-height:1.12;margin:0;text-wrap:balance}
-h1{font-size:clamp(26px,4vw,38px);margin-inline:auto}h2{font-size:23px;margin:36px auto 10px}h3{font-size:18px;line-height:1.25}
-button,input,select{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-.ajuda{margin:-12px auto 12px}.ajuda p{margin:0 0 8px;max-width:75ch}.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
-.fil{display:flex;flex-wrap:wrap;gap:8px}.bar button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink);font-weight:600}
-.bar button[aria-pressed=true]{background:var(--fill);color:var(--inv);border-color:var(--fill)}
-.bar input,.bar select,.custo input{min-height:44px;padding:8px 12px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink)}.bar input{flex:1 1 220px}.bar label{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:15px}
-.custo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0 4px;font-size:15px}.custo label{font-weight:600}.custo input{width:130px;font-size:16px}.custo input[aria-invalid=true]{border-color:var(--hot)}
-.passos{margin:0 auto;padding:0;list-style:none;border-bottom:1px solid var(--line)}.passos li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:2px 20px;padding:11px 0;border-top:1px solid var(--line)}.passos b{font-variant-numeric:tabular-nums}
-.liga{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;font-weight:600;text-align:left}.liga:hover{text-decoration:none}
-.e{display:grid;grid-template-columns:104px minmax(0,1fr) 170px;gap:6px 22px;width:100%;text-align:left;padding:18px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit}
-.e h3{text-decoration:underline 1px;text-decoration-color:var(--mut);text-underline-offset:4px}.e:hover h3{text-decoration-thickness:2px;text-decoration-color:currentColor}.e p{margin:4px 0 0;color:var(--mut);font-size:15px}.e .r{text-align:right;font-size:15px;color:var(--mut)}.e .r b{display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
-.tag{font-weight:600;font-size:15px}.Disputar{color:var(--ok)}.Avaliar{color:var(--blue)}.Descartar{color:var(--mut)}
-.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.back{display:inline-block;background:none;border:1px solid #7186b8;color:#fff;border-radius:6px;padding:9px 14px;min-height:44px;text-decoration:none}div.topo{margin-bottom:16px}.fimpag{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px}.fimpag button{min-height:44px;padding:9px 14px;border:1px solid var(--mut);border-radius:6px;background:none;color:var(--ink);text-align:left}.pulos{display:flex;flex-wrap:wrap;gap:4px 22px}.pulos button{min-height:44px}h2{scroll-margin-top:12px}.back[aria-pressed=true]{background:#fff;color:#0b1f4b;border-color:#fff;font-weight:600}.back[aria-pressed=true]::before{content:"✓ "}.dito{min-height:24px}.dito .liga{color:#fff}.marca{font-size:14px;font-weight:600}.marca::before{content:"✓ "}.back.cheio{background:#fff;color:#0b1f4b;border-color:#fff;font-weight:600}h1:focus{outline:none}
-.k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}.k div{border-top:2px solid #5c73ab;padding-top:8px;font-size:14px;color:#d9e0f0}.k b{display:block;font:700 21px/1.2 "Red Hat Display",Arial,sans-serif;color:#fff}
-.it{padding:16px 0;border-top:1px solid var(--line)}.it .h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px}.it .v{text-align:right;font-variant-numeric:tabular-nums}.it .v b{font-size:18px}
-.it p{margin:4px 0;color:var(--mut);font-size:15px;overflow-wrap:anywhere}.it .m{color:var(--ink)}.it p.good{color:var(--ok)}.si{padding:12px 0 2px;margin-top:10px;border-top:1px dashed var(--line)}.si .v small{display:block;color:var(--mut);font-size:14px}.curto{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.dc small{display:block;color:var(--mut)}.dc td+td{text-align:right;padding-right:0}.res{display:block}.it .liga{display:inline}.it .corta{display:block;min-height:32px}.k+p{margin-top:18px}.sf{font-size:15px;color:var(--mut)}
-.trk{position:relative;height:30px;margin:12px 9px 0}.trk::before{content:"";position:absolute;inset:14px 0 auto;height:1px;background:var(--line)}
-.trk i{position:absolute;top:50%}.trk .p{width:8px;height:20px;margin:-10px 0 0 -4px;background:var(--blue);border:1px solid var(--bg);border-radius:3px}.trk .t{width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}
-.key{font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 18px}.key span::before{content:"";display:inline-block;margin-right:7px;vertical-align:-3px}.key .a::before{width:14px;height:14px;border-radius:50%;background:var(--hot)}.key .b::before{width:7px;height:16px;border-radius:3px;background:var(--blue)}
-summary{cursor:pointer;padding:8px 0;color:var(--ink);font-size:15px;font-weight:600}
-table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-size:14px;font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.scroll{overflow-x:auto}.x{border-top:1px solid var(--line)}.x summary{display:flex;justify-content:space-between;gap:16px;padding:12px 0;min-height:44px}.x summary::before{content:"+";color:var(--blue);width:12px;flex:none}.x[open]>summary::before{content:"–"}.x summary b{flex:1}.x summary span{text-align:right;font-weight:400}.x summary::-webkit-details-marker{display:none}.x>div{padding:0 0 14px 28px;max-width:80ch}.x q{quotes:none;font-size:15px;color:var(--mut);overflow-wrap:anywhere}.x small{display:block;font-size:14px;color:var(--mut)}
-.bad{color:var(--hot);font-weight:600}.good{color:var(--ok);font-weight:600}.note{background:var(--soft);padding:14px 16px;border-radius:8px;margin-top:14px}.note ul{margin:6px 0 0;padding-left:20px}
-a{color:inherit}main a{color:var(--blue)}footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}.dica{color:var(--mut);margin:0 auto 12px}.vazio{padding:30px 0;color:var(--mut)}
-@media(max-width:720px){.bar input{flex-basis:100%}.fil button{padding:8px 11px}.e{grid-template-columns:minmax(0,1fr) auto}.e>div:nth-child(2){grid-column:1/-1;grid-row:2}.k{grid-template-columns:repeat(2,minmax(0,1fr))}.passos li{grid-template-columns:minmax(0,1fr)}.x summary{gap:10px}.x>div{padding-left:22px}.st thead{display:none}.st tr{display:block;padding:9px 0;border-bottom:1px solid var(--line)}.st td{display:block;border:0;padding:1px 0;text-align:left!important}}
-@media print{@page{size:A4;margin:12mm 0}.fimpag,.pulos,.liga{display:none!important}.curto{display:block}body{font-size:12px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.back,.bar,.custo,.acoes{display:none}.x summary::before{content:none}.x>div{padding-left:0}h2{font-size:17px;margin-top:18px;break-after:avoid}.it,.x,tr{break-inside:avoid}.it p,.x q,.x small,table,.key{font-size:11.5px}.x summary{padding:6px 0;min-height:0}}
+h1,h2,h3{font-family:"Red Hat Display",Arial,sans-serif;line-height:1.15;margin:0;text-wrap:balance}h1{font-size:clamp(26px,4.4vw,36px)}h1:focus{outline:none}h2{font-size:21px;margin:30px 0 10px}h3{font-size:18px}
+p{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}a{color:var(--blue)}
+.dentro,main,footer{max-width:960px;margin-inline:auto;padding-inline:16px}main{padding-block:22px 28px}
+header{background:var(--marca);color:#fff}header .dentro{display:flex;align-items:center;gap:8px;min-height:60px;padding-block:8px}header .quem{flex:1;font-weight:600;line-height:1.25}header small{display:block;font-weight:400;font-size:13px;color:#d3dbef}
+header button{min-height:44px;padding:8px 13px;border:1px solid #6f82b4;border-radius:8px;background:none;color:#fff;font-weight:600;white-space:nowrap}header button:hover{background:#ffffff1f}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:9px 18px;border:1px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--ink);font-weight:600;text-decoration:none;text-align:center}.bt:hover{border-color:var(--ink)}.bt.cheio{background:var(--btn);border-color:var(--btn);color:var(--inv)}.bt[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--bg)}.bt[data-v=nao][aria-pressed=true]{background:var(--mut);border-color:var(--mut)}.bt[aria-pressed=true]::before{content:"✓";margin-right:8px}
+.liga{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;text-underline-offset:3px;font-weight:600;text-align:left}.liga:hover{text-decoration-thickness:2px}
+.sub{color:var(--mut);margin-top:6px}.teste{display:inline-block;margin-top:10px;font-size:14px}
+.passo1{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:18px;padding:16px 18px;border-radius:12px;background:var(--blf)}.passo1 div{flex:1 1 260px}.passo1 b{font-size:17px}
+.fil{display:flex;gap:8px;margin-top:20px;overflow-x:auto;padding:3px;margin-inline:-3px;scrollbar-width:none}.fil button{flex:none;min-height:42px;padding:7px 14px;border:1px solid var(--line);border-radius:21px;background:none;font-weight:600;font-size:15px}.fil button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--inv)}
+.acha{display:flex;gap:10px;margin-top:12px}.acha input{flex:1}.acha input,.acha select,.custo input{min-height:46px;padding:8px 12px;border:1px solid var(--mut);border-radius:8px;background:var(--bg);font-size:16px}
+.grupo{font:600 15px/1.3 "Red Hat Text",Arial,sans-serif;color:var(--mut);margin:26px 0 10px}
+.e{position:relative;display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:4px 16px;padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}.e:hover{border-color:var(--mut);background:var(--soft)}
+.e.sim{border:2px solid var(--ok);padding:13px}
+.dia{align-self:start;border-radius:9px;overflow:hidden;text-align:center;background:var(--soft);border:1px solid var(--line);line-height:1.2;font-size:13px}.dia i{display:block;font-style:normal;background:var(--marca);color:#fff;padding:3px 0;font-weight:600}.dia b{display:block;font:700 25px/1.15 "Red Hat Display",Arial,sans-serif;padding-top:4px}.dia span{display:block;padding-bottom:5px;color:var(--mut)}.dia.ja i{background:light-dark(#c70d50,#b3124c)}
+.abre{background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit}.abre::after{content:"";position:absolute;inset:0;border-radius:12px}.abre:focus-visible{outline:none}.abre:focus-visible::after{outline:3px solid var(--hot)}
+.e p{color:var(--mut);font-size:15px}.e .prod{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.e .por{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;margin-top:8px;color:var(--ink)}
+.tag{display:inline-block;border-radius:6px;padding:2px 9px;font-weight:600;font-size:14px;white-space:nowrap}.Disputar,.cabe{background:var(--okf);color:var(--ok)}.Avaliar,.conferir{background:var(--blf);color:var(--blue)}.Descartar,.fora{background:var(--soft);color:var(--mut);border:1px solid var(--line)}
+.lado{text-align:right;font-size:14px;color:var(--mut)}.lado b{display:block;color:var(--ink);font-size:17px;white-space:nowrap}.lado .liga{position:relative;margin-top:8px;font-size:14px;min-height:32px}
+.bad{color:var(--hot);font-weight:600}.good{color:var(--ok);font-weight:600}
+.ver{display:flex;gap:14px;align-items:flex-start;margin-top:16px;padding:14px 16px;border-radius:12px}.ver .dia{flex:none;width:62px;background:var(--bg);color:var(--ink)}.ver b.v{display:block;font:700 19px/1.25 "Red Hat Display",Arial,sans-serif}.ver p{color:var(--ink);margin-top:3px}.ver.Descartar{border:0}
+[role=tablist]{display:flex;gap:4px;margin:20px 0 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;position:sticky;top:0;background:var(--bg);z-index:2}[role=tab]{flex:1 0 auto;min-height:50px;padding:8px 12px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font-weight:600;white-space:nowrap}[role=tab][aria-selected=true]{color:var(--ink);border-color:var(--blue)}[role=tab] small{font-weight:400;font-size:14px}
+[role=tabpanel]{padding-top:20px}[role=tabpanel]:focus-visible{outline-offset:6px}
+.linha{list-style:none;margin:0;padding:0}.linha li{position:relative;padding:0 0 18px 28px}.linha li::before{content:"";position:absolute;left:3px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--blue)}.linha li:not(:last-child)::after{content:"";position:absolute;left:11px;top:26px;bottom:-4px;width:2px;background:var(--line)}.linha b{display:block}.linha .prox::before{background:var(--blue)}
+.k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 22px}.k div{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--mut);line-height:1.35}.k b{display:block;color:var(--ink);font:700 19px/1.2 "Red Hat Display",Arial,sans-serif;margin-bottom:3px}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.obj{color:var(--mut);margin-top:22px;font-size:15px;overflow-wrap:anywhere}
+.it{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}.it>.cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px}.it .cab>div:first-child{flex:1 1 220px}.it p{font-size:15px;color:var(--mut)}.it p.m{color:var(--ink)}.it p.good{color:var(--ok)}
+.custo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:15px}.custo label{font-weight:600}.custo input{width:118px;font-weight:600}.custo input[aria-invalid=true]{border-color:var(--hot)}.custo>span:empty{display:none}.custo>span{flex-basis:100%}.sf{color:var(--mut)}
+.tres{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:14px;font-size:14px;color:var(--mut)}.tres b{display:block;color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}.tres div{position:relative;padding-left:20px}.tres div::before{content:"";position:absolute;left:0;top:27px}.tres .a::before{width:13px;height:13px;border-radius:50%;background:var(--hot)}.tres .b::before{width:6px;height:15px;left:4px;border-radius:3px;background:var(--blue);margin-top:-1px}.tres .c::before{width:11px;height:11px;background:var(--ink);transform:rotate(45deg);margin-left:1px}
+.trk{position:relative;height:30px;margin:8px 9px 2px}.trk::before{content:"";position:absolute;inset:14px 0 auto;height:2px;background:var(--line)}.trk i{position:absolute;top:50%}.trk .p{width:7px;height:18px;margin:-9px 0 0 -3px;background:var(--blue);border:1px solid var(--bg);border-radius:3px}.trk .t{width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}.trk .c{width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--ink);border:2px solid var(--bg);transform:rotate(45deg)}
+summary{cursor:pointer;font-weight:600;padding:9px 0;font-size:15px}
+.x{border-top:1px solid var(--line)}.x>summary{display:flex;align-items:center;gap:6px 12px;min-height:48px;padding:8px 0;list-style:none}.x>summary::-webkit-details-marker{display:none}.x>summary::before{content:"";flex:none;width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 5px 0 2px}.x[open]>summary::before{transform:rotate(45deg)}.x>summary b{flex:1}.x>summary>span{font-weight:400;text-align:right}.x>summary>.tag{font-weight:600}.x>summary small{font-weight:400;color:var(--mut);font-size:14px;display:block}.x>div{padding:0 0 14px 27px}.x q{quotes:none;display:block;font-size:15px;overflow-wrap:anywhere}.x>div small{display:block;color:var(--mut);margin-top:6px;overflow-wrap:anywhere}.x>div p+p{margin-top:6px}
+.itens{margin-top:12px;border-bottom:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600;font-size:14px}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}
+.docs{list-style:none;margin:0;padding:0}.docs li{border-top:1px solid var(--line)}.docs label,.docs .fixo{display:flex;align-items:center;gap:12px;min-height:50px;padding:7px 0}.docs label{cursor:pointer}.docs input{width:22px;height:22px;flex:none;accent-color:var(--ok);margin:0}.docs .fixo::before{content:"✓";width:22px;flex:none;text-align:center;color:var(--ok);font-weight:700}.docs span{flex:1}.docs small{display:block;color:var(--mut)}.docs em{font-style:normal;text-align:right;font-size:15px}.docs .feito span{color:var(--mut);text-decoration:line-through}.docs .feito small{text-decoration:none}
+.barra{height:8px;border-radius:4px;background:var(--line);margin:8px 0 14px;overflow:hidden}.barra i{display:block;height:100%;background:var(--ok)}
+.note{background:var(--soft);padding:14px 16px;border-radius:10px;margin-top:16px;font-size:15px}.note ul{margin:6px 0 0;padding-left:20px;overflow-wrap:anywhere}.dica{color:var(--mut);margin-bottom:12px;font-size:15px}.vazio{padding:26px 0;color:var(--mut)}
+.pe{position:sticky;bottom:0;z-index:2;background:var(--bg);border-top:1px solid var(--line);margin:24px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px}.pe .bt{flex:1}.pe .prox{flex:0 1 auto}
+.toast{position:fixed;z-index:5;left:50%;bottom:84px;transform:translateX(-50%);display:flex;gap:16px;align-items:center;width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:10px;background:var(--ink);color:var(--bg)}.toast .liga{color:inherit;min-height:32px}
+dialog{border:0;border-radius:14px;padding:22px;max-width:560px;width:calc(100vw - 32px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}dialog p{margin:10px 0}dialog h2:first-child{margin-top:0}dialog h2:focus{outline:none}dialog .bt{margin-top:10px}
+.res{display:block}.it .ed{margin-top:8px;font-size:15px;display:flex;flex-wrap:wrap;gap:3px 10px;align-items:center}
+footer{color:var(--mut);font-size:14px;padding-block:18px 30px;border-top:1px solid var(--line)}footer p+p{margin-top:6px}
+@media(max-width:640px){.e{grid-template-columns:56px minmax(0,1fr);gap:4px 13px;padding:12px}.e.sim{padding:11px}.lado{grid-column:2;text-align:left;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}.lado b{font-size:15px;order:2}.lado .liga{display:none}.k{grid-template-columns:repeat(2,minmax(0,1fr))}.k div:first-child{grid-column:1/-1}[role=tab]{padding:8px 7px;font-size:15px}.st thead{display:none}.st tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.st td{display:block;border:0;padding:1px 0;text-align:left!important}.pe .bt{padding:9px 8px}.pe .prox{display:none}header button{padding:8px 11px}}
+@media(min-width:641px){.subprox{display:none}}
+@media print{@page{size:A4;margin:12mm 0}body{font-size:12px;print-color-adjust:exact;-webkit-print-color-adjust:exact}[role=tabpanel][hidden]{display:block!important}[role=tablist],.pe,.acoes,.custo,.liga,header button,.toast,.subprox{display:none!important}main{padding-block:12px}h2{font-size:17px;break-after:avoid}.x,li,tr,.trk{break-inside:avoid}.cab,.tres{break-after:avoid}.it{padding:10px 14px;margin-bottom:8px}.tres,.itens{margin-top:6px}.trk+p+details,.it>p+details:not([open]){display:none}.x>summary{min-height:0}.it p,.x q,table{font-size:11.5px}}
 </style></head><body>
 <header id="h"></header><main id="m"></main><footer id="f"></footer>
 <script id="d" type="application/json">__DADOS__</script>
@@ -64,14 +80,14 @@ const nome=e=>/^(prefeitura|munic|fundo|estado|governo)/i.test(e.unidade||"")||!
 const ACENTOS={Municipio:"Município",Saude:"Saúde",Sao:"São",Assistencia:"Assistência",Exercito:"Exército",Conceicao:"Conceição",Especificas:"Específicas",Educacao:"Educação",Fundacao:"Fundação",Administracao:"Administração"};
 const cap=s=>(s===s.toUpperCase()?s.toLowerCase().replace(/(^|[\s(\-/])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/ (De|Da|Do|Das|Dos|E|Em|Para)\b/g,x=>x.toLowerCase()).replace(/([-/ ])(Rj|Es|Sp|Mg)$/,(m,a,b)=>a+b.toUpperCase()).replace(/^Mrj\b/,"MRJ"):s).replace(/\b(Municipio|Saude|Sao|Assistencia|Exercito|Conceicao|Especificas|Educacao|Fundacao|Administracao)\b/g,x=>ACENTOS[x]);
 const onde=e=>{const n=cap(nome(e));return nrm(n).includes(nrm(e.municipio))?n:`${n}, ${e.municipio}`};
-const un1=(u,q)=>{u=(u||"").trim().toLowerCase();return q!==1&&/^(unidade|pacote|caixa|folha|rolo)$/.test(u)?u+"s":u};
+const un1=(u,q)=>{u=(u||"").trim().toLowerCase();if(/^embalagem( un)?$/.test(u))return q!==1?"embalagens":"embalagem";return q!==1&&/^(unidade|pacote|caixa|folha|rolo)$/.test(u)?u+"s":u};
 
 // O que a pessoa digita e marca aqui fica neste aparelho. Dentro do claude.ai fica também na conta dela, e aí vale em todos os aparelhos
 const le=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}},poe=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
-const K={custos:"radar-custos-"+D.cliente,marcas:"radar-marcas-"+D.cliente,envio:"radar-envio-"+D.cliente},serve={custos:v=>typeof v==="number"&&v>0,marcas:v=>v==="sim"||v==="nao"};
+const K={custos:"radar-custos-"+D.cliente,marcas:"radar-marcas-"+D.cliente,prontos:"radar-prontos-"+D.cliente,envio:"radar-envio-"+D.cliente},serve={custos:v=>typeof v==="number"&&v>0,marcas:v=>v==="sim"||v==="nao",prontos:v=>v===true};
 const limpo=c=>Object.fromEntries(Object.entries(le(K[c])||{}).filter(([,v])=>serve[c](v))); // o que estiver estragado é ignorado
-const meu={custos:limpo("custos"),marcas:limpo("marcas")},novo=!le(K.envio),envio=le(K.envio)||{},guarda=poe("radar-teste",1); // envio: o que ainda não chegou à conta. 1 vale mais que a conta; 0, só se a conta não tiver
-const {custos,marcas}=meu;if(novo){for(const c in meu)for(const k in meu[c])envio[c+"/"+k]=0;poe(K.envio,envio)}
+const meu={custos:limpo("custos"),marcas:limpo("marcas"),prontos:limpo("prontos")},novo=!le(K.envio),envio=le(K.envio)||{},guarda=poe("radar-teste",1); // envio: o que ainda não chegou à conta. 1 vale mais que a conta; 0, só se a conta não tiver
+const {custos,marcas,prontos}=meu;if(novo){for(const c in meu)for(const k in meu[c])envio[c+"/"+k]=0;poe(K.envio,envio)}
 let conta_=null,naConta=false,adiado=false;const espera={},indo={};
 function muda(col,k,v){if(v==null)delete meu[col][k];else meu[col][k]=v;poe(K[col],meu[col]);envio[col+"/"+k]=1;poe(K.envio,envio);manda(col,k)}
 function manda(col,k){const id=col+"/"+k;if(!conta_)return;clearTimeout(espera[id]);espera[id]=setTimeout(async()=>{if(indo[id])return manda(col,k);indo[id]=1;const v=meu[col][k];
@@ -84,7 +100,7 @@ const refaz=()=>{if(document.activeElement?.tagName==="INPUT"){adiado=true;retur
 addEventListener("focusout",()=>setTimeout(()=>adiado&&refaz(),200));
 const onde_=()=>naConta?"Ficam salvos na sua conta e valem em todos os seus aparelhos.":guarda?"Ficam salvos só neste aparelho.":"Este navegador não guarda dados: eles somem ao fechar a página.";
 const avisaOnde=()=>document.querySelectorAll(".onde").forEach(x=>x.textContent=onde_());
-if(D.painel&&window.claude?.use)Promise.resolve(window.claude.use("db")).then(db=>{if(!db)return;conta_=db;for(const col of["custos","marcas"])db.collection(col).onSnapshot(s=>{if(!s.metadata.fromCache)recebe(col,s.docs)},()=>{conta_=null})}).catch(()=>{});
+if(D.painel&&window.claude?.use)Promise.resolve(window.claude.use("db")).then(db=>{if(!db)return;conta_=db;for(const col of["custos","marcas","prontos"])db.collection(col).onSnapshot(s=>{if(!s.metadata.fromCache)recebe(col,s.docs)},()=>{conta_=null})}).catch(()=>{});
 const numero=t=>{t=t.replace(/[R$\s]/g,"");if(!t)return null;if(t.includes(","))t=t.replace(/\./g,"").replace(",",".");else if(/^[1-9]\d{0,2}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");const v=/^\d*\.?\d+$/.test(t)?+t:NaN;return v>0?v:NaN};
 const usaCusto=i=>D.painel&&i.teto!=null&&!i.motivo.startsWith("Reservado"); // sem teto ou reservado a ME/EPP, o custo não muda nada
 const custo=i=>D.painel?custos[i.produto]??i.custo:null,pc=v=>`${(v*100).toFixed(0)}%`;
@@ -105,7 +121,7 @@ if(ac&&conf.length>1)return f("Avaliar",`${ac} de ${is.length} itens têm teto i
 if(conf.length)return f("Avaliar",mot.size===1?conf[0].motivo:`${conf.length} itens precisam de conferência.`);
 return f("Descartar",new Set(is.map(i=>i.motivo)).size===1?is[0].motivo:"Nenhum item cabe na margem mínima.")}
 const R4=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:4});
-function campo(i,mudou){const q=el("input"),m=el("span",""),id="custo-"+nrm(i.produto).replace(/\W+/g,"-"),r=el("label","","Seu custo por unidade, em R$");
+function campo(i,mudou){const q=el("input"),m=el("span",""),id="custo-"+nrm(i.produto).replace(/\W+/g,"-"),r=el("label","","Seu custo, R$");
 q.id=id;r.htmlFor=id;q.inputMode="decimal";q.autocomplete="off";q.placeholder="0,00";const mostrado=()=>{const c=custo(i);return c==null?"":c.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:4,useGrouping:false})};q.value=mostrado();
 q.oninput=()=>{const v=numero(q.value),ruim=Number.isNaN(v);if(!ruim){muda("custos",i.produto,v);mudou()}q.setAttribute("aria-invalid",ruim);
 if(ruim)m.replaceChildren(el("span","bad","Digite só um número maior que zero, como 1,10."+(custo(i)==null?"":` Por enquanto vale ${R4(custo(i))}.`)));else ficha()};
@@ -115,126 +131,150 @@ return el("div","custo",r,q,m)}
 
 // Navegação: o botão voltar do navegador e do celular volta à lista
 for(const x of D.editais.flatMap(e=>[e,...e.itens]))if(x.motivo)x.motivo=x.motivo.replace(/R\$ /g,"R$\u00a0"); // o valor não quebra no meio
-let filtro=null,busca="",ordem="prazo";const altura={};
+let filtro=null,busca="",ordem="prazo",aba="resumo";const altura={};
 const rota=()=>{let h="";try{h=decodeURIComponent((history.state?.v??location.hash).replace(/^#/,""))}catch{}return h};
-const marca=(f,st,u)=>{try{history[f](st,"",u)}catch{try{history[f](st,"")}catch{}}};
-function vai(v){const de=rota(),u="#"+encodeURIComponent(v);altura[de]=scrollY;marca("pushState",{v:u,n:1,de},u);mostra(v)}
-function troca(v){const u="#"+encodeURIComponent(v);marca("replaceState",{...history.state,v:u},u);mostra(v)}
-function volta(){if(history.state?.n)history.back();else{marca("replaceState",{v:""},location.pathname+location.search);mostra("",1)}}
+const marcaH=(f,st,u)=>{try{history[f](st,"",u)}catch{try{history[f](st,"")}catch{}}};
+function vai(v){const de=rota(),u="#"+encodeURIComponent(v);altura[de]=scrollY;aba="resumo";marcaH("pushState",{v:u,n:1,de},u);mostra(v)}
+function troca(v){const u="#"+encodeURIComponent(v);aba="resumo";marcaH("replaceState",{...history.state,v:u},u);mostra(v)}
+function volta(){if(history.state?.n)history.back();else{marcaH("replaceState",{v:""},location.pathname+location.search);mostra("",1)}}
 addEventListener("popstate",()=>mostra(rota(),1));
-function mostra(v,voltou,quieto){const e=D.editais.find(e=>e.id===v);if(!D.painel)abre(D.editais[0]);else if(e)abre(e);else if(v==="custos")telaCustos();else lista();if(quieto)return;scrollTo(0,voltou&&altura[v]||0);if(D.painel&&v)$("h").querySelector("h1").focus({preventScroll:true})}
-const titulo=t=>{const h=el("h1","",t);h.tabIndex=-1;return h},rotulo=()=>history.state?.de==="custos"?"Voltar aos custos":"Voltar à lista",topo=()=>el("div","topo",botao("back",rotulo(),volta));
+function mostra(v,voltou,quieto){const e=D.editais.find(e=>e.id===v);if(!D.painel)abre(D.editais[0]);else if(e)abre(e);else if(v==="custos")telaCustos();else lista();
+if(quieto)return;scrollTo(0,voltou&&altura[v]||0);if(D.painel&&v)$("m").querySelector("h1").focus({preventScroll:true})}
+const titulo=t=>{const h=el("h1","",t);h.tabIndex=-1;return h},bt=(t,f,c="")=>botao("bt "+c,t,f);
+const topo=(esq,...dir)=>$("h").replaceChildren(el("div","dentro",...esq,...dir)),voltar=()=>botao("volta",history.state?.de==="custos"?"‹ Custos":"‹ Editais",volta);
+const quando=D.gerado.slice(0,10)===hoje?`hoje, ${hora(D.gerado)}`:dt(D.gerado,1),rotulo=(D.aviso||"").split(/[:.]/)[0];
 
-const pend=e=>{const n=e.documentos.filter(d=>d.origem==="edital"&&d.situacao!=="ok"&&d.situacao!=="não informado").length;return n?` ${pl(n,"documento citado no edital falta ou vence antes da sessão","documentos citados no edital faltam ou vencem antes da sessão")}.`:""};
+// Aviso curto, com desfazer
+let tempo;function diz(t,desfaz){document.querySelector(".toast")?.remove();clearTimeout(tempo);const x=el("div","toast",el("span","",t),desfaz?botao("liga","Desfazer",()=>{x.remove();desfaz()}):null);x.setAttribute("role","status");document.body.append(x);tempo=setTimeout(()=>x.remove(),7000)}
+function decidiu(e,v,depois){const era=marcas[e.id]??null,novo=era===v?null:v;muda("marcas",e.id,novo);depois();diz(novo==="sim"?"Marcado para disputar.":novo==="nao"?"Saiu da lista.":"Marca retirada.",()=>{muda("marcas",e.id,era);mostra(rota(),0,1)})}
+
+// Estado de cada edital em poucas palavras
+const PESO={Disputar:0,Avaliar:1,Descartar:2},plx=(n,a,b)=>n===1?a:b;
+function curto(e,d){const n=d.is.filter(i=>i.situacao==="cabe").length;if(fim(e))return"A sessão já passou";if(uteis(e)<1)return"Sem dia útil livre antes";
+if(n)return`${pl(n,"item cabe","itens cabem")} no seu preço${d.decisao==="Avaliar"?", mas o prazo é curto":""}`;if(d.decisao==="Descartar")return d.motivo.length<48?d.motivo.replace(/\.$/,""):"Não cabe no seu preço";
+if(e.itens.some(i=>usaCusto(i)&&custo(i)==null))return"Falta o seu custo";return e.itens.every(i=>i.unitario==null)?"O órgão não informou o teto":e.itens.every(i=>i.teto==null)?"Falta saber o que vem em cada embalagem":"Confira os itens"}
+const porque=(e,d)=>e.itens.every(i=>i.unitario==null)||fim(e)||uteis(e)<1||nrm(d.motivo).startsWith(nrm(curto(e,d)))&&d.motivo.length<curto(e,d).length+4?"":d.motivo.replace(/ ?Falta o custo para decidir\.$/,""); // só o que o título ainda não disse
+const feito=(e,d)=>d.situacao==="ok"||prontos[e.id+"|"+d.tipo]===true,ruins=e=>e.documentos.filter(d=>d.origem==="edital"&&d.situacao!=="ok"&&d.situacao!=="não informado"&&!feito(e,d));
 const falhou=i=>{const a=i.antes;return a?`Este órgão já tentou comprar e o item ficou ${a.como} em ${br(a.data)}`+(a.teto?`, com teto de ${R(a.teto)} por unidade.`:".")+(a.alta>.005?` O teto subiu ${Math.round(a.alta*100)}%.`:a.alta<-.005?` O teto caiu ${Math.round(-a.alta*100)}%.`:a.alta!=null?" O teto é o mesmo.":""):null};
 const produtos=()=>{const m=new Map;for(const e of D.editais)if(!fim(e)&&marcas[e.id]!=="nao")for(const i of e.itens)if(usaCusto(i))m.set(i.produto,[...(m.get(i.produto)||[]),{e,i}]);return m};
+const MES="jan fev mar abr mai jun jul ago set out nov dez".split(" "),SEM="dom seg ter qua qui sex sáb".split(" ");
+const folha=e=>{const d=dia(e.sessao);return el("div","dia"+(uteis(e)<3?" ja":""),el("i","",SEM[d.getUTCDay()]),el("b","",String(d.getUTCDate())),el("span","",MES[d.getUTCMonth()]))};
+const mil=v=>v>=1e4?v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",notation:"compact",maximumFractionDigits:v>=1e6?1:0}):R(v);
 
-const peso={Disputar:0,Avaliar:1,Descartar:2};
-const naTela=()=>D.editais.map(e=>({e,d:decide(e)})).filter(({e,d})=>(filtro==="nao"?marcas[e.id]==="nao":marcas[e.id]!=="nao"&&(!filtro||(filtro==="sim"?marcas[e.id]==="sim":d.decisao===filtro)))&&(!busca||nrm([e.orgao,e.unidade,e.municipio,e.objeto,...e.itens.map(i=>i.produto)].join(" ")).includes(nrm(busca)))).sort((a,b)=>(marcas[b.e.id]==="sim")-(marcas[a.e.id]==="sim")||peso[a.d.decisao]-peso[b.d.decisao]||(ordem==="valor"?b.d.pot-a.d.pot:0)||(a.e.sessao<b.e.sessao?-1:1));
-function lista(){const es=D.editais.filter(e=>marcas[e.id]!=="nao").map(e=>({e,d:decide(e)})),nao=D.editais.length-es.length,vou=es.filter(x=>marcas[x.e.id]==="sim"),vivos=vou.filter(x=>!fim(x.e)),g=d=>es.filter(x=>x.d.decisao===d).length,n=g("Disputar"),v=g("Avaliar"),idade=Math.round((dia(hoje)-dia(D.gerado))/864e5);
-const prox=(vivos.length?vivos:es.filter(x=>x.d.decisao!=="Descartar")).sort((a,b)=>a.e.sessao<b.e.sessao?-1:1)[0];
-$("h").replaceChildren(titulo(n?`${pl(n,"edital cabe","editais cabem")} no seu preço`:v?pl(v,"edital para avaliar","editais para avaliar"):es.length?"Nenhum edital vale a disputa hoje":nao?"Nenhum edital na sua lista":"Nenhum edital aberto combina hoje"),
-el("p","",prox?`${vivos.length?`Você marcou ${N(vivos.length)} para disputar. `:""}O prazo mais próximo é ${dt(prox.e.sessao,1,1)}: ${onde(prox.e)}.`:null),
-el("p","",`${D.cliente}. ${D.totais?.abertos?`Cruzei os produtos com ${N(D.totais.abertos)} licitações abertas e ${pl(D.totais.precos,"preço homologado","preços homologados")}. `:""}Atualizado em ${dt(D.gerado,1)} (${D.fuso}).`));
-if(idade>=2)$("h").append(el("p","",`Estes dados têm ${idade} dias. Atualize antes de decidir: editais mudam e novos aparecem.`));
-if(D.aviso)$("h").append(el("p","",D.aviso+" Editais, prazos e preços homologados são reais."));
-const ps=produtos(),sem=[...ps.values()].filter(v=>custo(v[0].i)==null).length;
-if(ps.size)$("h").append(el("div","acoes",botao("back"+(sem?" cheio":""),sem?`Informar custos (${sem===1?"falta 1":`faltam ${sem}`})`:"Ver ou mudar custos",()=>vai("custos"))));
-const box=el("div",""),b=el("div","bar"),fil=el("div","fil"),ops=["Disputar","Avaliar","Descartar"].filter(g),qtd={sim:vou.length,nao},extra=["sim","nao"].filter(f=>qtd[f]);if(filtro&&!ops.includes(filtro)&&!extra.includes(filtro))filtro=null;
-if(ops.length>1||extra.length)for(const f of[null,...ops,...extra])fil.append((x=>(x.setAttribute("aria-pressed",filtro===f),x))(botao("",f?`${{sim:"Vou disputar",nao:"Não interessa"}[f]||f} (${qtd[f]??g(f)})`:`Todos (${es.length})`,()=>{filtro=f;lista()})));
-if(fil.childNodes.length)b.append(fil);if(D.editais.length>1){const q=el("input");q.type="search";q.id="busca";q.placeholder="Buscar cidade, órgão ou produto";q.setAttribute("aria-label","Buscar");q.value=busca;q.oninput=()=>{busca=q.value;pinta()};
-const o=el("select","",...[["prazo","Sugestão e prazo"],["valor","Sugestão e valor"]].map(([v,t])=>{const x=el("option","",t);x.value=v;return x}));o.id="ordem";o.value=ordem;o.onchange=()=>{ordem=o.value;pinta()};b.append(q,el("label","","Ordem",o))}
-function pinta(){const vs=naTela();
-box.replaceChildren(...vs.map(({e,d})=>botao("e","",()=>vai(e.id))).map((c,k)=>{const{e,d}=vs[k],u=uteis(e);c.append(el("div","",el("div",`tag ${d.decisao}`,d.decisao),marcas[e.id]==="sim"?el("div","marca","Vou disputar"):null),
-el("div","",el("h3","",onde(e)),el("p","",[...new Set(e.itens.map(i=>i.produto))].join(", ")),el("p","",d.motivo+pend(e)+(e.itens.some(i=>i.antes)?` ${pl(e.itens.filter(i=>i.antes).length,"item não teve","itens não tiveram")} vencedor na tentativa anterior.`:""))),
-el("div","r",el("b","",dt(e.sessao,1,1)),el("div",u<3?"bad":"",falta(e)),d.pot&&!fim(e)?el("div","",`até ${R(d.pot)}`):null));return c}));
-if(!vs.length)box.append(el("p","vazio",es.length||filtro?"Nenhum edital com esse filtro.":nao?"Você marcou todos como \"Não interessa\". Toque nesse filtro para revê-los.":"Nenhum edital aberto pede os produtos cadastrados. Se isso continuar por alguns dias, confira as palavras de cada produto no cadastro."))}
-$("m").replaceChildren(ajuda(),b,box);pinta();rodape()}
+const naTela=()=>D.editais.map(e=>({e,d:decide(e)})).filter(({e,d})=>(filtro==="nao"?marcas[e.id]==="nao":marcas[e.id]!=="nao"&&(!filtro||(filtro==="sim"?marcas[e.id]==="sim":d.decisao===filtro)))&&(!busca||nrm([e.orgao,e.unidade,e.municipio,e.objeto,...e.itens.map(i=>i.produto)].join(" ")).includes(nrm(busca))))
+.sort((a,b)=>(marcas[b.e.id]==="sim")-(marcas[a.e.id]==="sim")||(a.d.decisao==="Descartar")-(b.d.decisao==="Descartar")||(ordem==="valor"?b.d.pot-a.d.pot:0)||(a.e.sessao<b.e.sessao?-1:1));
+const segunda=s=>mais(s,-((dia(s).getUTCDay()+6)%7));
+function grupoDe({e,d}){if(filtro==="nao")return"Você descartou";if(marcas[e.id]==="sim")return"Você vai disputar";if(d.decisao==="Descartar")return"Sugestão de descartar";if(ordem==="valor")return"Do maior valor ao menor";
+const a=segunda(e.sessao),h=segunda(hoje),f=mais(a,4),da=dia(a),df=dia(f);return a===h?"Esta semana":a===mais(h,7)?"Semana que vem":`Semana de ${da.getUTCDate()}${da.getUTCMonth()===df.getUTCMonth()?"":" de "+MES[da.getUTCMonth()]} a ${df.getUTCDate()} de ${MES[df.getUTCMonth()]}`}
+function cartao({e,d}){const m=marcas[e.id],c=el("article","e"+(m==="sim"?" sim":"")),r=ruins(e).length,sem=e.itens.filter(i=>i.antes).length;c.dataset.id=e.id;c.dataset.decisao=d.decisao;c.dataset.motivo=d.motivo;
+const x=["sim","nao"].map(v=>v===(m||"nao")||!m&&v==="nao"?botao("liga",m?"Desmarcar":"Não interessa",()=>decidiu(e,m||"nao",()=>lista())):null).find(Boolean);x.setAttribute("aria-label",`${x.textContent}: ${onde(e)}`);
+c.append(folha(e),el("div","",botao("abre",el("h3","",onde(e)),()=>vai(e.id)),el("p","prod",[...new Set(e.itens.map(i=>i.produto))].join(", ")),el("p","por",el("span",`tag ${d.decisao}`,d.decisao),curto(e,d)),
+r||sem?el("p","",[r?pl(r,"documento a resolver","documentos a resolver"):"",sem?`${pl(sem,"item ficou","itens ficaram")} sem vencedor antes`:""].filter(Boolean).join(". ")+"."):null),
+el("div","lado",d.pot&&!fim(e)?el("b","","até "+mil(d.pot)):null,el("div",uteis(e)<3?"bad":"",fim(e)?"Encerrado":`${hora(e.sessao)}, ${falta(e)}`),x));return c}
 
-function ajuda(){const t=(a,b)=>el("p","",el("b","",a+": "),b);return el("details","ajuda",el("summary","","Como ler este painel"),
-t("Disputar","ao menos um item tem teto que paga o seu custo e a margem mínima, e ainda há 3 dias úteis ou mais."),
-t("Avaliar","falta alguma informação para decidir, como o custo, ou o prazo está curto."),
-t("Descartar",`nenhum item deixa a margem mínima${D.margem!=null?` de ${pc(D.margem)}`:""}, ou não há tempo.`),
-t("Vou disputar e Não interessa","suas marcas, feitas na página de cada edital. O que não interessa sai da lista e fica só nesse filtro."),
-t("Até R$","quanto o órgão pagaria, no máximo, pelos itens que combinam e ainda podem valer a pena."),
-t("Teto","o maior preço que o órgão aceita pagar por unidade."),
-t("Preço homologado","quanto venceu em uma licitação parecida que já terminou."),
-t("Sessão","dia e hora em que a disputa começa. A proposta precisa estar no sistema antes disso."))}
+function lista(){const es=D.editais.filter(e=>marcas[e.id]!=="nao").map(e=>({e,d:decide(e)})),nao=D.editais.length-es.length,vou=es.filter(x=>marcas[x.e.id]==="sim"&&!fim(x.e)).length,g=d=>es.filter(x=>x.d.decisao===d).length,n=g("Disputar"),v=g("Avaliar"),idade=Math.round((dia(hoje)-dia(D.gerado))/864e5);
+topo([el("div","quem",D.cliente,el("small","",`Atualizado ${quando}`))],botao("","Custos",()=>vai("custos")),botao("","Ajuda",ajuda));
+const ps=produtos(),sem=[...ps.values()].filter(v=>custo(v[0].i)==null).length,qtd={sim:vou,nao},ops=["Disputar","Avaliar","Descartar"].filter(g),extra=["sim","nao"].filter(f=>f==="sim"?es.some(x=>marcas[x.e.id]==="sim"):nao);
+if(filtro&&!ops.includes(filtro)&&!extra.includes(filtro))filtro=null;
+const m=[titulo(n?`${pl(n,"edital cabe","editais cabem")} no seu preço`:v?pl(v,"edital para avaliar","editais para avaliar"):es.length?"Nenhum edital vale a disputa hoje":nao?"Nenhum edital na sua lista":"Nenhum edital aberto combina hoje")];
+if(rotulo)m.push(botao("liga teste",rotulo,ajuda));
+if(idade>=2)m.push(el("p","note",`Estes dados têm ${idade} dias. Atualize antes de decidir: editais mudam e novos aparecem.`));
+if(sem)m.push(el("section","passo1",el("div","",el("b","",ps.size===sem?"Comece pelos seus custos":`Falta o custo de ${pl(sem,"produto","produtos")}`),el("p","",ps.size===sem?`Diga quanto você paga em ${pl(sem,"produto","produtos")} e o painel mostra quais editais valem a pena.`:"Sem ele, não dá para saber se o edital vale a pena.")),bt("Informar custos",()=>vai("custos"),"cheio")));
+if(ops.length>1||extra.length){const f_=el("div","fil");for(const f of[null,...ops,...extra]){const b=botao("",`${f?{sim:"Vou disputar",nao:"Não interessa"}[f]||f:"Todos"} ${f?(f==="sim"?es.filter(x=>marcas[x.e.id]==="sim").length:qtd[f]??g(f)):es.length}`,()=>{filtro=f;lista()});b.setAttribute("aria-pressed",filtro===f);f_.append(b)}m.push(f_)}
+const box=el("div","");
+if(D.editais.length>8){const q=el("input"),o=el("select","",...[["prazo","Por data"],["valor","Por valor"]].map(([v,t])=>{const x=el("option","",t);x.value=v;return x}));q.type="search";q.id="busca";q.placeholder="Buscar cidade, órgão ou produto";q.setAttribute("aria-label","Buscar");q.value=busca;q.oninput=()=>{busca=q.value;pinta()};o.id="ordem";o.setAttribute("aria-label","Ordem");o.value=ordem;o.onchange=()=>{ordem=o.value;pinta()};m.push(el("div","acha",q,o))}
+function pinta(){let g=null;const l=[];for(const x of naTela()){const t=grupoDe(x);if(t!==g)l.push(el("h2","grupo",g=t));l.push(cartao(x))}
+if(!l.length)l.push(el("p","vazio",es.length||filtro?"Nenhum edital com esse filtro.":nao?"Você marcou todos como \"Não interessa\". Toque nesse filtro para revê-los.":"Nenhum edital aberto pede os produtos cadastrados. Se isso continuar por alguns dias, confira as palavras de cada produto no cadastro."));box.replaceChildren(...l)}
+pinta();$("m").replaceChildren(...m,box);rodape()}
 
-function telaCustos(){const ps=[...produtos()].sort((a,b)=>(custo(a[1][0].i)!=null)-(custo(b[1][0].i)!=null)||a[0].localeCompare(b[0],"pt-BR",{numeric:true})),h=$("h"),res=el("p","");
-const resumo=()=>{const c={};for(const e of D.editais)if(marcas[e.id]!=="nao"){const d=decide(e).decisao;c[d]=(c[d]||0)+1}res.textContent="Com estes custos: "+["Disputar","Avaliar","Descartar"].filter(d=>c[d]).map(d=>`${d.toLowerCase()} ${c[d]}`).join(", ")+"."};
-h.replaceChildren(topo(),titulo("Seus custos"),el("p","","Digite quanto você paga por uma unidade de cada produto. A sugestão dos editais muda na hora."),res);resumo();
-$("m").replaceChildren(el("p","dica",el("span","onde",onde_())," Para valerem na atualização de todo dia, inclua os custos na ficha da empresa."),
-...ps.map(([p,v])=>{const i=v[0].i,r=el("div",""),tetos=v.map(x=>x.i.teto),pinta=()=>{const g=new Map;for(const{e,i}of v){const x=conta(i),k=e.id+(x.situacao==="cabe"?"":x.motivo);g.set(k,[...(g.get(k)||[]),{e,x}])}
-r.replaceChildren(...[...g.values()].map(l=>{const{e,x}=l[0],ms=l.map(y=>y.x.margem).sort((a,b)=>a-b),faixa=x.situacao==="cabe"&&pc(ms[0])!==pc(ms.at(-1));
-return el("p","",botao("liga",`${cap(nome(e))}, ${dt(e.sessao,0,1)}`,()=>vai(e.id)),l.length>1?` (${l.length} itens)`:"",custo(i)==null?null:el("span","res"+(x.situacao==="cabe"?" good":""),faixa?`Sobram de ${pc(ms[0])} a ${pc(ms.at(-1))} entre o custo e o teto.`:x.motivo))}));resumo()};
-const d=el("div","it",el("div","h",el("h3","",p),el("div","v",`Teto de ${Math.min(...tetos)!==Math.max(...tetos)?R(Math.min(...tetos))+" a ":""}${R(Math.max(...tetos))}`)),
-i.vendeu_por?el("p","",`Última venda pública da empresa: ${R(i.vendeu_por)}.`):null,campo(i,pinta),r);pinta();return d}),el("div","fimpag",botao("","Ver a lista com estes custos",volta)));rodape()}
+function ajuda(){const t=(a,b)=>el("p","",el("b","",a+": "),b),d=el("dialog","");d.setAttribute("aria-label","Ajuda");
+d.append(Object.assign(el("h2","","Como usar"),{tabIndex:-1,autofocus:true}),el("p","","1. Informe quanto você paga em cada produto. 2. Abra os editais que cabem no seu preço. 3. Marque os que vai disputar e siga o passo a passo de cada um."),
+t("Disputar",`ao menos um item paga o seu custo e a margem mínima${D.margem!=null?` de ${pc(D.margem)}`:""}, e há 3 dias úteis ou mais.`),t("Avaliar","falta alguma informação, como o custo, ou o prazo está curto."),t("Descartar","nenhum item deixa a margem mínima, ou não há tempo."),
+t("Teto","o maior preço que o órgão aceita pagar por unidade."),t("Mercado","o preço do meio entre os que já venceram em licitações parecidas."),t("Sessão","dia e hora em que a disputa começa. A proposta precisa estar no sistema antes."),
+el("h2","","Sobre os dados"),D.aviso?el("p","",D.aviso):null,D.totais?.abertos?el("p","",`Cruzei os produtos com ${N(D.totais.abertos)} licitações abertas e ${pl(D.totais.precos,"preço homologado","preços homologados")} do PNCP. Editais, prazos e preços homologados são reais.`):"",bt("Fechar",()=>d.close(),"cheio"));
+d.onclose=()=>d.remove();d.onclick=ev=>{if(ev.target===d)d.close()};document.body.append(d);d.showModal()}
 
-function trilho(r,tetos){if(!tetos.length)return null;const mx=Math.max(...tetos,...r.lista.map(x=>x.preco))*1.05,t=el("div","trk");t.setAttribute("role","img");t.setAttribute("aria-label",`Teto ${tetos.map(R).join(", ")}; preços de ${R(r.minimo)} a ${R(r.maximo)}`);
-for(const x of r.lista){const m=el("i","p");m.style.left=x.preco/mx*100+"%";m.title=`${x.municipio}: ${R(x.preco)}`;t.append(m)}for(const v of tetos){const c=el("i","t");c.style.left=v/mx*100+"%";c.title=`Teto: ${R(v)}`;t.append(c)}return t}
-const BENEFICIO={"exclusivo ME/EPP":"só para micro e pequenas empresas (ME/EPP)","cota ME/EPP":"cota reservada a micro e pequenas empresas (ME/EPP)"};
-let legenda=0;function precos(r,is){if(!r)return[el("p","","Nenhum preço homologado parecido no histórico.")];
-const l=[el("p","m",r.n===1?`Um preço homologado parecido: ${R(r.mediana)}.`:`${r.n} preços homologados parecidos, de ${R(r.minimo)} a ${R(r.maximo)}. O do meio é ${R(r.mediana)}.`+(r.disperso?" A variação é grande: confira se o produto é o mesmo.":""))];
-if(r.medida_confere===false)l.push(el("p","","A medida não pôde ser comparada."));const t=trilho(r,[...new Set(is.map(i=>i.teto).filter(Boolean))]);if(t)l.push(t);if(t&&!legenda++)l.push(el("div","key",el("span","a","Teto deste edital"),el("span","b","Preço homologado")));
+const RESULT=(i,x)=>x.situacao==="cabe"?`Sobra ${pc(x.margem)}`:x.situacao==="fora"?i.motivo.startsWith("Reservado")?"Reservado":"Não cabe":i.unitario==null?"Sem teto":i.teto==null?"Conferir":custo(i)==null?"Falta o custo":"Conferir";
+const chip=i=>{const x=conta(i);return el("span",`tag ${x.situacao}`,RESULT(i,x))};
+function telaCustos(){const ps=[...produtos()].sort((a,b)=>(custo(a[1][0].i)!=null)-(custo(b[1][0].i)!=null)||a[0].localeCompare(b[0],"pt-BR",{numeric:true})),res=el("p","sub"),bar=el("i","");
+topo([voltar(),el("div","quem","")]);
+const resumo=()=>{const c={},ok=ps.filter(([,v])=>custo(v[0].i)!=null).length;for(const e of D.editais)if(marcas[e.id]!=="nao"){const d=decide(e).decisao;c[d]=(c[d]||0)+1}bar.style.width=(ps.length?ok/ps.length*100:0)+"%";res.textContent=`${ok} de ${ps.length} preenchidos. Com eles: ${["Disputar","Avaliar","Descartar"].filter(d=>c[d]).map(d=>`${c[d]} para ${d.toLowerCase()}`).join(", ")}.`};
+const blocos=ps.map(([p,v])=>{const i=v[0].i,r=el("div",""),t=v.map(x=>x.i.teto),a=Math.min(...t),b=Math.max(...t),pinta=()=>{const g=new Map;for(const x of v)g.set(x.e.id,[...(g.get(x.e.id)||[]),x]);
+r.replaceChildren(...(custo(i)==null?[]:[...g.values()]).map(l=>{const e=l[0].e,cs=[...new Map(l.map(({i})=>{const c=chip(i);return[c.textContent,c]})).values()];return el("div","ed",botao("liga",`${dt(e.sessao)} ${cap(nome(e))}`,()=>vai(e.id)),...cs.slice(0,3))}));resumo()};
+const d=el("div","it",el("div","cab",el("div","",el("h3","",p),el("p","",`Teto ${a!==b?`${R(a)} a ${R(b)}`:R(a)}${i.vendeu_por?`. Última venda da empresa: ${R(i.vendeu_por)}`:""}`)),campo(i,pinta)),r);pinta();return d});
+$("m").replaceChildren(titulo("Seus custos"),el("p","sub","Quanto você paga por uma unidade de cada produto. Se compra por caixa, divida pelo número de unidades."),res,el("div","barra",bar),...(blocos.length?blocos:[el("p","vazio","Nenhum edital aberto precisa de custo agora.")]),
+el("p","dica",el("span","onde",onde_())," Para valerem na atualização de todo dia, inclua os custos na ficha da empresa."),el("div","pe",bt("Ver os editais",volta,"cheio")));resumo();rodape();
+const qs=[...document.querySelectorAll(".custo input")];qs.forEach((q,k)=>{q.enterKeyHint=qs[k+1]?"next":"done";q.onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();qs[k+1]?qs[k+1].focus():q.blur()}}})}
+
+// Régua de preços: mercado, teto e custo na mesma linha
+function regua(r,tetos,c){if(!tetos.length&&!(r?.lista.length>1))return null;const mx=Math.max(...tetos,c||0,...(r?.lista||[]).map(x=>x.preco))*1.05,t=el("div","trk"),poe=(k,v,d)=>{const m=el("i",k);m.style.left=v/mx*100+"%";m.title=d;t.append(m)};t.setAttribute("role","img");t.setAttribute("aria-label",(tetos.length?`Teto ${tetos.map(R).join(", ")}`:"Teto não informado")+(r?`; mercado de ${R(r.minimo)} a ${R(r.maximo)}`:"")+(c?`; seu custo ${R(c)}`:""));
+for(const x of r?.lista||[])poe("p",x.preco,`${x.municipio}: ${R(x.preco)}`);for(const v of tetos)poe("t",v,`Teto: ${R(v)}`);if(c)poe("c",c,`Seu custo: ${R(c)}`);return t}
+function precos(r,is){const box=el("div",""),tetos=[...new Set(is.map(i=>i.teto).filter(Boolean))].sort((a,b)=>a-b);
+const pinta=()=>{const c=D.painel?custo(is[0]):null,f=(k,t,v)=>el("div",k,t,el("b","",v));box.replaceChildren(...[tetos.length||r?el("div","tres",tetos.length?f("a","Teto",tetos.length>1?`${R(tetos[0])} a ${R(tetos.at(-1))}`:R(tetos[0])):null,r?f("b",r.n===1?"Mercado (1 preço)":`Mercado (meio de ${r.n} preços)`,R(r.mediana)):null,c?f("c","Seu custo",R(c)):null):null,regua(r,tetos,c)].filter(Boolean))};pinta();
+const l=[box];if(!r)l.push(el("p","","Nenhum preço homologado parecido no histórico."));else{
+l.push(el("p","",(r.n>1?`Já venceram com preços de ${R(r.minimo)} a ${R(r.maximo)}.`:"Só um preço parecido no histórico.")+(r.disperso?" A variação é grande: confira se o produto é o mesmo.":"")+(r.medida_confere===false?" A medida não pôde ser comparada.":"")));
 const tb=el("tbody");for(const x of r.lista)tb.append(el("tr","",el("td","n",R(x.preco)),el("td","",link(x.link,x.municipio)),el("td","",x.data?br(x.data):""),el("td","",x.descricao)));
-l.push(el("details","",el("summary","","Ver de onde vêm os preços"),el("div","scroll",el("table","st",el("thead","",el("tr","",el("th","n","Por unidade"),el("th","","Cidade"),el("th","","Resultado"),el("th","","Produto"))),tb))));return l}
-function descricao(t){const p=el("p","",t);if(t.length<170||!D.painel)return[p];p.className="curto";const b=botao("liga corta","Ver a descrição inteira",()=>{p.className="";b.remove()});return[p,b]}
-// Um bloco por produto: um campo de custo só, os itens embaixo e os preços uma vez, se forem os mesmos
-function grupo(is,mudou){const ass=i=>JSON.stringify(i.ref?[i.ref.n,i.ref.mediana,i.ref.lista]:null),juntos=is.every(i=>ass(i)===ass(is[0])),d=el("div","it",el("h3","",is[0].produto)),ms=[],com=is.find(usaCusto);
-const pinta=()=>{for(const[i,m]of ms){const x=conta(i);m.className=x.situacao==="cabe"?"good":"m";m.textContent=x.motivo}};
-if(D.painel&&com)d.append(campo(com,()=>{pinta();mudou()}));
-for(const i of is){const m=el("p",""),s=el("div","si",el("div","h",el("b","",`Item ${i.n}`),el("div","v",i.unitario==null?el("b","","Teto não informado"):el("span","","Teto ",el("b","",R(i.unitario)),i.por_embalagem>1?el("small","",`${R(i.teto)} por unidade`):null))),...descricao(i.descricao),
-el("p","",`${N(i.qtd)} ${un1(i.unidade,i.qtd)}${i.total?`, até ${R(i.total)}`:""}${i.beneficio?`, ${BENEFICIO[i.beneficio]||i.beneficio}`:""}`));
-if(i.antes)s.append(el("p","m",falhou(i)+" ",link(i.antes.link,"Ver a tentativa anterior")));if(D.painel){ms.push([i,m]);s.append(m)}if(!juntos)s.append(...precos(i.ref,[i]));d.append(s)}
-pinta();if(juntos)d.append(...precos(is[0].ref,is));return d}
+l.push(el("details","",el("summary","","Ver de onde vêm os preços"),el("div","scroll",el("table","st",el("thead","",el("tr","",el("th","n","Por unidade"),el("th","","Cidade"),el("th","","Resultado"),el("th","","Produto"))),tb))))}
+return{l,pinta}}
+const BENEFICIO={"exclusivo ME/EPP":"Só para micro e pequenas empresas (ME/EPP).","cota ME/EPP":"Cota reservada a micro e pequenas empresas (ME/EPP)."};
+// Um bloco por produto: um campo de custo só, a régua de preços e os itens em linhas que abrem
+function grupo(is,mudou){const ass=i=>JSON.stringify(i.ref?[i.ref.n,i.ref.mediana,i.ref.lista]:null),juntos=is.every(i=>ass(i)===ass(is[0])),com=is.find(usaCusto),pintas=[],itens=el("div","itens"),d=el("div","it",el("div","cab",el("div","",el("h3","",is[0].produto)),D.painel&&com?campo(com,()=>{pintas.forEach(f=>f());mudou()}):null));
+if(juntos){const p=precos(is[0].ref,is);pintas.push(p.pinta);d.append(...p.l)}
+for(const i of is){const m=el("p",""),c=el("span",""),corpo=el("div","",m,i.antes?el("p","m",falhou(i)+" ",link(i.antes.link,"Ver a tentativa anterior")):null,el("p","",i.descricao),i.total?el("p","",`Até ${R(i.total)} no total.`):null,i.beneficio?el("p","",BENEFICIO[i.beneficio]||i.beneficio):null);
+if(!juntos){const p=precos(i.ref,[i]);pintas.push(p.pinta);corpo.append(...p.l)}
+const x=el("details","x",el("summary","",el("b","",`Item ${i.n}`,el("small","",`${N(i.qtd)} ${un1(i.unidade,i.qtd)}${i.unitario!=null?`, teto ${R(i.unitario)}${i.por_embalagem>1?` (${R(i.teto)} por unidade)`:""}`:", teto não informado"}`)),D.painel?c:null),corpo);x.open=!D.painel||is.length===1;itens.append(x);
+if(D.painel){const f=()=>{const y=conta(i);m.className=y.situacao==="cabe"?"good":"m";m.textContent=y.motivo;c.className=`tag ${y.situacao}`;c.textContent=RESULT(i,y)};f();pintas.push(f)}else m.remove()}
+d.append(itens);return d}
 
-function passos(e){const ex=k=>e.exigencias.find(x=>x.id===k)||{},am=ex("amostra"),l=[],ruins=e.documentos.filter(d=>d.situacao==="falta"||(d.situacao!=="ok"&&d.situacao!=="não informado")),semDoc=e.documentos.filter(d=>d.situacao==="não informado").length;
-const p=(q,...t)=>l.push(el("li","",el("b","",q),el("div","",...t)));
-if(fim(e)){p("Encerrado","A sessão já passou. Veja o resultado no PNCP.");return el("ol","passos",...l)}
+function passos(e,ir){const ex=k=>e.exigencias.find(x=>x.id===k)||{},am=ex("amostra"),l=[],rs=ruins(e),semDoc=e.documentos.filter(d=>d.situacao==="não informado"&&!feito(e,d)).length;
+const p=(q,...t)=>l.push(el("li",l.length?"":"prox",el("b","",q),el("div","",...t))),ab=(t,a)=>D.painel?botao("liga",t,()=>ir(a)):null;
+if(fim(e)){p("Encerrado","A sessão já passou. Veja o resultado no PNCP.");return el("ol","linha",...l)}
 const sem=new Set(e.itens.filter(i=>custo(i)==null&&usaCusto(i)).map(i=>i.produto)).size;
-if(D.painel&&sem)p("Agora",sem===1?"Digite o custo do produto logo abaixo. Sem ele não dá para saber se vale a pena.":`Digite o custo de ${sem} produtos logo abaixo. Sem eles não dá para saber se vale a pena.`);
-if(!e.exigencias.length||e.avisos.length)p("Agora",e.leitura==="não lido"?"Este edital ainda não foi lido. Atualize de novo ou leia à mão.":!e.exigencias.length?"Leia o edital inteiro à mão: não consegui ler o texto dele.":`Abra à mão ${pl(e.avisos.length,"arquivo que não consegui ler","arquivos que não consegui ler")}. A lista está no fim desta página.`);
+if(D.painel&&sem)p("Agora",`Informe o custo de ${pl(sem,"produto","produtos")} para saber se vale a pena. `,ab("Informar","preco"));
+if(e.leitura==="não lido")p("Agora","Este edital ainda não foi lido. Atualize de novo ou leia à mão.");else if(!e.exigencias.length)p("Agora","Leia o edital inteiro à mão: não consegui ler o texto dele.");else if(e.avisos.length)p("Agora",`Abra à mão ${pl(e.avisos.length,"arquivo que não consegui ler","arquivos que não consegui ler")}. `,ab("Ver quais","exig"));
 if(e.perguntas>=hoje)p("Até "+dt(e.perguntas,0,1),"Leia o edital e mande dúvidas ou pedido de impugnação. Depois desse dia o órgão não precisa responder.");
-if(ruins.length)p("Antes da sessão",`Resolva ${pl(ruins.length,"documento","documentos")}: ${ruins.map(d=>d.nome).join(", ")}.`);
-else if(semDoc)p("Antes da sessão",`Junte e confira a validade dos ${semDoc} documentos listados abaixo.`);
+if(rs.length)p("Antes da sessão",`Resolva ${pl(rs.length,"documento","documentos")}: ${rs.map(d=>d.nome).join(", ")}. `,ab("Ver documentos","docs"));
+else if(semDoc)p("Antes da sessão",`Separe ${pl(semDoc,"documento","documentos")} e confira a validade. `,ab("Ver a lista","docs"));
 if(am.estado==="exige")p("Antes da sessão",`Deixe a amostra pronta. ${am.valor?`O edital fala em ${am.valor} para entregar.`:"Procure o prazo de entrega no edital."}`);
 else if(am.estado==="depende")p("Antes da sessão","Confirme no edital se este produto precisa de amostra.");
 p("Até "+dt(e.sessao,1,1),"Cadastre a proposta no sistema da disputa. ",/^https?:/.test(e.origem||"")?link(e.origem,"Abrir o sistema"):null);
 p("Se vencer",ex("envio").valor?`Fique de prontidão: o edital fala em ${ex("envio").valor} para enviar proposta e documentos após a convocação.`:"Confira no edital quanto tempo há para enviar proposta e documentos após a convocação.");
-return el("ol","passos",...l)}
+return el("ol","linha",...l)}
 
-const ROTINA=["federal","estadual","municipal","fgts","trabalhista","sicaf","balanco","falencia"];
-const maiu=s=>s.charAt(0).toUpperCase()+s.slice(1);
-function trecho(x){const p=x.provas[0],d=el("details","x",el("summary","",el("b","",x.titulo),el("span","",x.estado==="não localizado"?"Não localizado":x.estado==="não exige"?"Não exige":x.estado==="depende"?"Depende":x.id==="inexequivel"&&x.valor?`Abaixo de ${x.valor}`:x.valor&&x.id!=="laudos"?maiu(x.valor):"Citado")),
+const ROTINA=["federal","estadual","municipal","fgts","trabalhista","sicaf","balanco","falencia"],maiu=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function trecho(x){const p=x.provas[0],d=el("details","x",el("summary","",el("b","",x.titulo),el("span","",x.estado==="não exige"?"Não exige":x.estado==="depende"?"Depende":x.id==="inexequivel"&&x.valor?`Abaixo de ${x.valor}`:x.valor&&x.id!=="laudos"?maiu(x.valor):"Citado")),
 el("div","",x.id==="laudos"&&x.valor?el("div","",x.valor):null,p?el("q","",p.trecho):el("span","","Procure no edital antes de concluir que não é exigido."),p?el("small","",`${p.arquivo}${p.pagina?`, página ${p.pagina}`:""}${p.item?`, item ${p.item}`:""}`):null));d.open=!D.painel;return d}
-function marcador(e){const dito=el("p","dito"),bs=[["sim","Vou disputar"],["nao","Não interessa"]].map(([v,t])=>{const b=botao("back",t,()=>{muda("marcas",e.id,marcas[e.id]===v?null:v);pinta(1)});b.dataset.v=v;return b}),k=seguinte(e);dito.setAttribute("role","status");
-function pinta(agora){const m=marcas[e.id];for(const b of bs)b.setAttribute("aria-pressed",m===b.dataset.v);
-dito.replaceChildren(...(!m?[agora?"Marca retirada.":"Marque o que você decidiu."]:[m==="sim"?"Fica no começo da lista. ":"Fora da lista. Para rever, use o filtro \"Não interessa\". ",m==="nao"&&k?botao("liga","Ver o próximo edital",()=>troca(k.id)):""]).filter(Boolean))}
-pinta();return el("div","",el("div","acoes",...bs),dito)}
+function docs(e,mudou){const ul=el("ul","docs"),conta_=el("p","dica"),bar=el("i",""),tudo=e.documentos,pinta=()=>{const n=tudo.filter(d=>feito(e,d)).length;conta_.textContent=`${n} de ${tudo.length} prontos para a sessão de ${dt(e.sessao,0,1)}.`;bar.style.width=n/tudo.length*100+"%";mudou()};
+for(const d of tudo){const nota=[d.origem==="edital"?"":d.origem==="básico"?"não achei no edital, mas costuma ser pedido":d.origem].filter(Boolean).join(""),st=d.situacao==="ok"?el("em","good",d.validade?`até ${br(d.validade)}`:"Em dia"):d.situacao==="falta"?el("em","bad","Falta"):d.situacao==="vence antes"?el("em","bad",`Vence em ${br(d.validade)}`):null,tx=el("span","",d.nome,nota?el("small","",nota):null);
+if(d.situacao==="ok"||!D.painel){const f=el(d.situacao==="ok"?"div":"div",d.situacao==="ok"?"fixo":"",tx,st);if(d.situacao!=="ok"){f.className="fixo falta"}ul.append(el("li","",f));continue}
+const c=el("input"),k=e.id+"|"+d.tipo,lb=el("label","",c,tx,st);c.type="checkbox";c.id="doc-"+d.tipo;c.checked=prontos[k]===true;lb.className=c.checked?"feito":"";c.onchange=()=>{muda("prontos",k,c.checked||null);lb.className=c.checked?"feito":"";pinta()};ul.append(el("li","",lb))}
+if(!D.painel)return[ul];pinta();return[conta_,el("div","barra",bar),ul]}
+
 const seguinte=e=>{const vs=naTela(),k=vs.findIndex(x=>x.e===e);return k<0?null:vs[k+1]?.e};
-function abre(e){legenda=0;const h=[],sug=el("p","");if(D.painel)h.push(topo());
-h.push(titulo(onde(e)));if(D.painel)h.push(sug,marcador(e));
-const pot=el("b","",maiu(R(e.potencial||null))),lp=el("div",""),muda=()=>{const d=decide(e);if(D.painel){sug.replaceChildren(el("b","",`Sugestão: ${d.decisao.toLowerCase()}. `),d.motivo+pend(e));pot.textContent=maiu(R(d.pot||null))}lp.replaceChildren(passos(e))};muda();
-const env=e.exigencias.find(x=>x.id==="envio");
-h.push(el("div","k",el("div","",el("b","",dt(e.sessao,1,1)),`fim do prazo de propostas, ${falta(e).toLowerCase()}`),el("div","",el("b","",dt(e.perguntas,0,1)),e.perguntas>=hoje?"último dia para perguntas e impugnação":"prazo de perguntas encerrado"),el("div","",pot,"valor máximo dos itens que combinam"),el("div","",el("b","",maiu(env?.valor||"Conferir")),"para enviar documentos após a convocação")),
-el("p","",e.objeto.length>220?e.objeto.slice(0,220).replace(/\s\S*$/,"")+" …":e.objeto),el("p","",`${(e.modalidade||"Licitação").replace(" - Eletrônico"," eletrônico")}${e.numero?` nº ${e.numero}`:""}. Número no PNCP: ${e.id}.`),el("div","acoes",link(e.link,"Abrir o edital no PNCP","back cheio")));
-$("h").replaceChildren(...h);if(D.aviso)$("h").append(el("p","",D.aviso));
-const ds=e.documentos,semInfo=ds.every(d=>d.situacao==="não informado"),tb=el("tbody"),ate=d=>d.validade?`, até ${br(d.validade)}`:"";
-for(const d of ds)tb.append(el("tr","",el("td","",d.nome,d.origem==="edital"?null:el("small","",d.origem==="básico"?"não achei no edital, mas costuma ser pedido":d.origem)),semInfo?null:el("td",d.situacao==="ok"?"good":d.situacao==="não informado"?"":"bad",(d.situacao==="ok"?"Em dia":d.situacao==="não informado"?"Não informado":d.situacao==="falta"?"Falta":`Vence em ${br(d.validade)}`)+(d.situacao==="ok"?ate(d):""))));
-const achei=e.exigencias.filter(x=>x.estado!=="não localizado"),nao=e.exigencias.filter(x=>x.estado==="não localizado"),rot=achei.filter(x=>ROTINA.includes(x.id)),prin=achei.filter(x=>!ROTINA.includes(x.id));
-const h2=(id,t)=>{const x=el("h2","",t);x.id=id;return x},pula=(t,id)=>botao("liga",t,()=>$(id).scrollIntoView()),gs=new Map;for(const i of e.itens)gs.set(i.produto,[...(gs.get(i.produto)||[]),i]);
-const m=[D.painel?el("nav","pulos",pula(`Itens (${e.itens.length})`,"s-itens"),pula("Exigências","s-exig"),pula("Documentos","s-docs")):null,h2("s-fazer","O que fazer agora"),lp,h2("s-itens","Itens que combinam"),el("p","dica","A descrição é a do PNCP. Confira medida e gramatura no termo de referência, que costuma prevalecer."),...[...gs.values()].map(is=>grupo(is,muda)),h2("s-exig","O que o edital diz")].filter(Boolean);
-if(!e.exigencias.length)m.push(el("p","vazio",e.leitura==="não lido"?"Este edital ainda não foi lido por inteiro.":"Não consegui extrair o texto deste edital. Leia os arquivos à mão."));
-else m.push(el("p","dica",(D.painel?"Toque em uma linha para ver o trecho e a página. ":"")+"A leitura é automática e pode errar."),...prin.map(trecho));
-if(rot.length){const x=el("details","x",el("summary","",el("b","","Certidões, balanço e SICAF"),el("span","",pl(rot.length,"citado","citados"))),el("div","",...rot.map(trecho)));x.open=!D.painel;m.push(x)}
-if(nao.length)m.push(el("div","note",el("b","","Não localizei no texto: "),nao.map(x=>x.titulo).join(", ")+". Procure no edital antes de concluir que não é exigido."));
-m.push(h2("s-docs","Documentos na data da sessão"));if(semInfo)m.push(el("p","dica","A empresa ainda não informou os documentos. Confira se você tem cada um e se estará válido na sessão."));
-m.push(el("table","dc",tb));
-if(e.avisos.length)m.push(el("div","note",el("b","","Arquivos para abrir à mão"),el("ul","",...e.avisos.map(a=>el("li","",a)))));
-if(D.painel){const prox=seguinte(e);m.push(el("div","fimpag",botao("",rotulo(),volta),prox?botao("",`Próximo: ${onde(prox)}, ${dt(prox.sessao,0,1)}`,()=>troca(prox.id)):null))}
-$("m").replaceChildren(...m);for(const p of document.querySelectorAll(".curto"))if(p.scrollHeight<=p.clientHeight+2)p.nextSibling.remove();rodape()}
-function rodape(){$("f").replaceChildren(el("p","","Dados públicos do PNCP. Os trechos foram localizados automaticamente e não substituem a leitura do edital. Editais mudam: confira a versão vigente. A decisão e o envio da proposta são da empresa."))}
+function abre(e){const vd=el("div",""),lp=el("div",""),pot=el("b",""),env=e.exigencias.find(x=>x.id==="envio"),gs=new Map,tabs=[],prox=D.painel?seguinte(e):null,docsN=el("small","");for(const i of e.itens)gs.set(i.produto,[...(gs.get(i.produto)||[]),i]);
+const ir=a=>{aba=a;for(const[k,b,pn]of tabs){const s=k===a;b.setAttribute("aria-selected",s);b.tabIndex=s?0:-1;pn.hidden=!s}const l=document.querySelector("[role=tablist]");if(l&&l.getBoundingClientRect().top<=0)scrollTo(0,l.parentElement.offsetTop+l.offsetTop-1);};
+const irDe=a=>{ir(a);const l=document.querySelector("[role=tablist]");if(l)scrollTo(0,vd.offsetTop+vd.offsetHeight);tabs.find(t=>t[0]===a)[1].focus({preventScroll:true})};
+const muda_=()=>{const d=decide(e);if(D.painel)vd.replaceChildren(el("div",`ver ${d.decisao}`,folha(e),el("div","",el("b","v",`${d.decisao}: ${curto(e,d).replace(/^./,c=>c.toLowerCase())}`),(t=>t?el("p","",t):null)(porque(e,d)),el("p","",el("span",uteis(e)<3?"bad":"",`Sessão às ${hora(e.sessao)}, ${falta(e).toLowerCase()}.`)))));pot.textContent=maiu(R((D.painel?d.pot:e.potencial)||null));lp.replaceChildren(passos(e,irDe));const n=e.documentos.filter(x=>feito(e,x)).length;docsN.textContent=` ${n}/${e.documentos.length}`};
+const resumo=[lp,el("div","k",el("div","",pot,"valor máximo dos itens que combinam"),el("div","",el("b","",dt(e.perguntas,0,1)),e.perguntas>=hoje?"último dia para perguntas":"prazo de perguntas encerrado"),el("div","",el("b","",maiu(env?.valor||"Conferir")),"para enviar documentos se vencer")),
+el("div","acoes",link(e.link,"Abrir o edital no PNCP","bt cheio"),/^https?:/.test(e.origem||"")?link(e.origem,"Abrir o sistema da disputa","bt"):null),
+el("p","obj",e.objeto.length>330?e.objeto.slice(0,330).replace(/\s\S*$/,"")+" …":e.objeto),el("p","obj",`${(e.modalidade||"Licitação").replace(" - Eletrônico"," eletrônico")}${e.numero?` nº ${e.numero}`:""}. Número no PNCP: ${e.id}.`)];
+const preco=[...[...gs.values()].map(is=>grupo(is,()=>muda_())),el("p","dica","A descrição é a do PNCP. Confira medida e gramatura no termo de referência, que costuma prevalecer.")];
+const achei=e.exigencias.filter(x=>x.estado!=="não localizado"),nao=e.exigencias.filter(x=>x.estado==="não localizado"),rot=achei.filter(x=>ROTINA.includes(x.id)),prin=achei.filter(x=>!ROTINA.includes(x.id)),exig=[];
+if(e.avisos.length)exig.push(el("div","note",el("b","","Abra à mão, não consegui ler:"),el("ul","",...e.avisos.map(a=>el("li","",a)))),el("p",""," "));
+if(!e.exigencias.length)exig.push(el("p","vazio",e.leitura==="não lido"?"Este edital ainda não foi lido por inteiro.":"Não consegui extrair o texto deste edital. Leia os arquivos à mão."));
+else exig.push(el("p","dica",(D.painel?"Toque em uma linha para ver o trecho e a página. ":"")+"A leitura é automática e pode errar."),...prin.map(trecho));
+if(rot.length){const x=el("details","x",el("summary","",el("b","","Certidões, balanço e SICAF"),el("span","",pl(rot.length,"citado","citados"))),el("div","",...rot.map(trecho)));x.open=!D.painel;exig.push(x)}
+if(nao.length)exig.push(el("div","note",el("b","","Não localizei no texto: "),nao.map(x=>x.titulo).join(", ")+". Procure no edital antes de concluir que não é exigido."));
+const secoes=[["resumo","Passos","O que fazer",resumo],["preco","Preço","Itens que combinam",preco],["exig","Exigências","O que o edital diz",exig],["docs","Documentos","Documentos na data da sessão",docs(e,()=>{const n=e.documentos.filter(x=>feito(e,x)).length;docsN.textContent=` ${n}/${e.documentos.length}`;lp.replaceChildren(passos(e,irDe))})]];
+muda_();topo(D.painel?[voltar(),el("div","quem","")]:[el("div","quem","Análise de edital",el("small","",`Atualizada ${quando}`))],D.painel&&prox?botao("","Próximo ›",()=>troca(prox.id)):null);
+const m=[titulo(onde(e)),vd];
+if(!D.painel){m.push(el("p","sub",`Sessão ${dt(e.sessao,1,1)}, ${falta(e).toLowerCase()}.`),D.aviso?el("p","sub",D.aviso):null);for(const[,,t,c]of secoes)m.push(el("h2","",t),...c)}
+else{const tl=el("div","");tl.setAttribute("role","tablist");tl.setAttribute("aria-label","Partes do edital");m.push(tl);
+for(const[k,t,h,c]of secoes){const b=botao("",t,()=>ir(k)),pn=el("section","",...c);if(k==="docs")b.append(docsN);b.setAttribute("role","tab");b.id="aba-"+k;pn.id="parte-"+k;b.setAttribute("aria-controls",pn.id);pn.setAttribute("role","tabpanel");pn.setAttribute("aria-labelledby",b.id);tabs.push([k,b,pn]);tl.append(b);m.push(pn)}
+tl.onkeydown=ev=>{const s={ArrowRight:1,ArrowLeft:-1}[ev.key];if(!s)return;ev.preventDefault();const k=(tabs.findIndex(t=>t[0]===aba)+s+tabs.length)%tabs.length;ir(tabs[k][0]);tabs[k][1].focus()};ir(aba);
+const bs=[["nao","Não interessa"],["sim","Vou disputar"]].map(([v,t])=>{const b=bt(t,()=>decidiu(e,v,()=>{pb();if(marcas[e.id]==="nao"&&prox)troca(prox.id)}));b.dataset.v=v;return b}),pb=()=>bs.forEach(b=>b.setAttribute("aria-pressed",marcas[e.id]===b.dataset.v));pb();m.push(el("div","pe",...bs))}
+$("m").replaceChildren(...m.filter(Boolean));rodape()}
+function rodape(){$("f").replaceChildren(el("p","","Dados públicos do PNCP. A leitura do edital é automática e não substitui a sua: editais mudam, confira a versão vigente. A decisão e o envio da proposta são da empresa."))}
 addEventListener("beforeprint",()=>document.querySelectorAll("details.x").forEach(d=>d.open=true));
 mostra(rota());
 }</script></body></html>
