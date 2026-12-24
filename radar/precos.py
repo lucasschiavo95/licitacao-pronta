@@ -38,7 +38,8 @@ def resumo(refs, descricao, compra):
         usa = [r for r in usa if m / 10 <= r["preco"] <= m * 10]
     v = [r["preco"] for r in usa]
     m = median(v)
-    return dict(n=len(usa), minimo=min(v), mediana=m, maximo=max(v), medida_confere=bool(certas),
+    ha_medida = alvo or any(r["medidas"] for r in usa)  # luva, por exemplo, não tem medida a comparar
+    return dict(n=len(usa), minimo=min(v), mediana=m, maximo=max(v), medida_confere=bool(certas) if ha_medida else None,
                 disperso=max(v) > 3 * min(v),
                 lista=[{k: r[k] for k in ("preco", "municipio", "data", "fornecedor", "descricao", "link", "qtd")}
                        for r in sorted(usa, key=lambda r: r["data"], reverse=True)[:12]])
