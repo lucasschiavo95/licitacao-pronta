@@ -421,3 +421,27 @@ def test_prova_da_amostra_mostra_quem_pede():
          "8.16. O licitante classificado em primeiro lugar deverá apresentar amostra, sob pena de não aceitação.")
     x = [x for x in edital.ler([("EDITAL.pdf", 1, t)]) if x["id"] == "amostra"][0]
     assert x["estado"] == "exige" and x["provas"][0]["item"] == "8.16"
+
+
+def test_painel_mostra_a_hora_da_busca_e_nao_a_do_arquivo(tmp_path):
+    class Api:
+        cai, itens = False, None
+
+        def mapear(self, f, xs):
+            return []
+
+        def abertas(self, uf, m, ate):
+            if self.cai:
+                raise Falha("fora do ar")
+            return [], []
+
+    c, api = banco.abrir(":memory:"), Api()
+    assert banco.buscado_em(c, ["RJ"]) is None
+    coleta.abertas(c, api, ["RJ"], date(2026, 12, 24))
+    assert banco.buscado_em(c, ["RJ"]) and banco.buscado_em(c, ["RJ", "SP"]) is None
+    c.execute("update buscas set quando='2026-12-20T09:15'")
+    api.cai = True
+    coleta.abertas(c, api, ["RJ"], date(2026, 12, 24))  # a busca falhou: continua valendo a anterior
+    cl = carregar("exemplo")
+    cl.ufs = ["RJ"]
+    assert '"gerado": "2026-12-20T09:15"' in saida.painel(cl, [], c, pasta=tmp_path).read_text(encoding="utf-8")

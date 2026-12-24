@@ -10,7 +10,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.worksheet.properties import PageSetupProperties
 
-from . import prazos
+from . import banco, prazos
 
 BRASILIA = timezone(timedelta(hours=-3))
 MODELO = Path(__file__).with_name("modelo.html")
@@ -28,9 +28,10 @@ def _html(dados, titulo):
     return MODELO.read_text(encoding="utf-8").replace("__TITULO__", t).replace("__DADOS__", js)
 
 
-def _dados(cl, es, **k):
+def _dados(cl, es, c=None, **k):
     ano = agora().year  # o painel recalcula os dias úteis quando é aberto
-    return dict(feriados=sorted(d.isoformat() for x in (ano, ano + 1) for d in prazos.feriados(x)), cliente=cl.nome, aviso=cl.aviso, margem=cl.margem, gerado=datetime.now(BRASILIA).strftime("%Y-%m-%dT%H:%M"), fuso="Brasília",
+    return dict(feriados=sorted(d.isoformat() for x in (ano, ano + 1) for d in prazos.feriados(x)), cliente=cl.nome, aviso=cl.aviso, margem=cl.margem,
+                gerado=c is not None and banco.buscado_em(c, cl.ufs) or agora().strftime("%Y-%m-%dT%H:%M"), fuso="Brasília",
                 editais=es, **k)
 
 
@@ -44,7 +45,7 @@ def painel(cl, es, c=None, pasta="saida"):
                                  (agora().isoformat(timespec="seconds"), *cl.ufs)).fetchone()[0]
         n["precos"] = c.execute("select count(*) from resultados").fetchone()[0]
     f = d / "painel.html"
-    f.write_text(_html(_dados(cl, es, painel=True, totais=n), "Radar de licitações"), encoding="utf-8")
+    f.write_text(_html(_dados(cl, es, c, painel=True, totais=n), "Radar de licitações"), encoding="utf-8")
     return f
 
 
@@ -58,12 +59,12 @@ def pasta_do_edital(cl, e, pasta="saida"):
     return Path(pasta) / cl.slug / re.sub(r"\W+", "-", e["id"])
 
 
-def pacote(cl, e, pasta="saida"):
+def pacote(cl, e, pasta="saida", c=None):
     """Análise para ler e planilha para calcular o lance."""
     d = pasta_do_edital(cl, e, pasta)
     d.mkdir(parents=True, exist_ok=True)
     a, b = d / "analise.html", d / "lance.xlsx"
-    a.write_text(_html({**_dados(cl, [_sem_custo(e)], painel=False), "margem": None}, "Análise de edital"), encoding="utf-8")
+    a.write_text(_html({**_dados(cl, [_sem_custo(e)], c, painel=False), "margem": None}, "Análise de edital"), encoding="utf-8")
     if _preenchida(b, e):  # não apaga o trabalho de quem já preencheu
         b = d / "lance-novo.xlsx"
     planilha(cl, e, b)

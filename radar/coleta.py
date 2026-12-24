@@ -8,7 +8,7 @@ import tempfile
 import threading
 import time
 import zipfile
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import banco
@@ -17,8 +17,9 @@ from .texto import normalizar
 
 
 def abertas(c, api, ufs, hoje, modalidades=("pregao", "dispensa"), dias=90):
-    falhas, vistos = [], 0
+    falhas, vistos, inicio = [], 0, datetime.now(timezone(timedelta(hours=-3))).strftime("%Y-%m-%dT%H:%M")
     for uf in ufs:
+        antes = len(falhas)
         for m in modalidades:
             try:
                 ds, f = api.abertas(uf, m, hoje + timedelta(days=dias))
@@ -29,6 +30,8 @@ def abertas(c, api, ufs, hoje, modalidades=("pregao", "dispensa"), dias=90):
             vistos += len(ds)
             for d in ds:
                 banco.salvar_compra(c, d)
+        if len(falhas) == antes:  # com falha, vale a hora da última busca completa
+            c.execute("insert or replace into buscas values(?,?)", (uf, inicio))
     c.commit()
     falta = c.execute("""select * from compras where encerra>? and situacao=1
         and (itens_de is null or itens_de<>atualizada)""", (hoje.isoformat(),)).fetchall()

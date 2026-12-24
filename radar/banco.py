@@ -17,6 +17,7 @@ create table if not exists textos(
   compra text, arquivo text, pagina int, texto text, primary key(compra, arquivo, pagina));
 create table if not exists leituras(compra text primary key, versao text, avisos text);
 create table if not exists dias(uf text, dia text, buscado text, primary key(uf, dia));
+create table if not exists buscas(uf text primary key, quando text);
 create table if not exists sem_resultado(compra text, n int, buscado text, primary key(compra, n));
 create index if not exists i_encerra on compras(encerra);
 """
@@ -29,6 +30,12 @@ def abrir(caminho="dados/radar.db"):
     c.row_factory = sqlite3.Row
     c.executescript(ESQUEMA)
     return c
+
+
+def buscado_em(c, ufs):
+    """Hora da busca de editais mais antiga entre os estados do cliente; None se algum nunca foi buscado por inteiro."""
+    ja = dict(c.execute("select uf, quando from buscas").fetchall())
+    return min((ja.get(u) or "" for u in ufs), default="") or None
 
 
 def salvar_compra(c, x):

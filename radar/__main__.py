@@ -62,7 +62,7 @@ def _diaria(a):
         saida.painel(cl, es, c)
         for e in es:
             if e["decisao"] == analise.DISPUTAR:
-                saida.pacote(cl, e)
+                saida.pacote(cl, e, c=c)
         if not lista_ok:  # lista incompleta: não compara, senão edital aberto pareceria ter saído
             print("  A lista veio incompleta; a comparação fica para a próxima vez.", file=sys.stderr)
             erros += 1
@@ -278,7 +278,7 @@ def main(argv=None):
                 print("  Atenção,", x)
             print("Confira o que está em amarelo. Se o edital tiver modelo de proposta, use o dele.")
             return 0
-        for f in saida.pacote(cl, e):
+        for f in saida.pacote(cl, e, c=c):
             print("Criado:", f)
         print(f"Preencha as células amarelas da planilha e depois rode: {RODE} proposta {cl.slug} {e['id']}")
         return 0
