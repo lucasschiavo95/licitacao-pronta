@@ -7,12 +7,19 @@ from pathlib import Path
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.worksheet.datavalidation import DataValidation
+from openpyxl.worksheet.properties import PageSetupProperties
 
+from . import precos
 from .cliente import Cliente, PerfilInvalido
 from .documentos import NOMES
-from .texto import _DIM, medidas, normalizar
+from .texto import _DIM, medidas, normalizar, numero
 
 UFS = set("AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split())
+ESTADOS = {"acre": "AC", "alagoas": "AL", "amazonas": "AM", "amapa": "AP", "bahia": "BA", "ceara": "CE", "distrito federal": "DF",
+           "espirito santo": "ES", "goias": "GO", "maranhao": "MA", "minas gerais": "MG", "mato grosso do sul": "MS", "mato grosso": "MT",
+           "para": "PA", "paraiba": "PB", "pernambuco": "PE", "piaui": "PI", "parana": "PR", "rio de janeiro": "RJ",
+           "rio grande do norte": "RN", "rondonia": "RO", "roraima": "RR", "rio grande do sul": "RS", "santa catarina": "SC",
+           "sergipe": "SE", "sao paulo": "SP", "tocantins": "TO"}
 RAMO = "hospitalar; medic; saude; enfermag; insumo; penso; correlato; cirurg; descartav; esteriliz"
 LIGACAO = {"de", "da", "do", "das", "dos", "para", "p", "com", "e", "em", "a", "o", "x", "cm", "mm", "m", "un"}
 # (chave, pergunta, valor inicial, ajuda)
@@ -34,8 +41,11 @@ PRODUTOS = ["Produto", "Como aparece nos editais", "Não pode conter", "Medidas"
 EXEMPLO = ["EXEMPLO: Manta SMS 75 x 75", "manta sms; esteriliza sms; wrap", "campo; avental", "75 x 75 cm", 0.95]
 
 
-def ficha(destino):
-    """Cria a ficha em branco."""
+def ficha(destino, d=None):
+    """Cria a ficha em branco ou, com o perfil `d`, já preenchida para atualizar custos e validades."""
+    d = d or {}
+    tem = {**d.get("empresa", {}), "nome": d.get("nome"), "ufs": "; ".join(d.get("ufs", [])), "margem": d.get("margem_minima"),
+           "porte": {"ME/EPP": "Sim", "Demais": "Não"}.get(d.get("porte")), "ramo": "; ".join(d.get("termos_objeto", []))}
     wb = Workbook()
     f = lambda **k: Font(name="Arial", size=k.pop("size", 10), **k)
     amarelo, azul = PatternFill("solid", fgColor="FFF7CC"), PatternFill("solid", fgColor="0B1F4B")
@@ -56,9 +66,9 @@ def ficha(destino):
     w["A1"], w["A1"].font = "Ficha da empresa", f(size=14, bold=True)
     w["A2"], w["A2"].font = "Preencha só as células amarelas das três abas: Empresa, Produtos e Documentos.", f(color="525C72")
     cabeca(w, 4, ["Pergunta", "Resposta", "Ajuda"], [30, 52, 62])
-    for r, (_, pergunta, valor, ajuda) in enumerate(EMPRESA, 5):
+    for r, (k, pergunta, valor, ajuda) in enumerate(EMPRESA, 5):
         w.cell(r, 1, pergunta).font = f(bold=True)
-        entrada(w.cell(r, 2, valor), "0%" if pergunta.startswith("Sobra") else "@" if valor is None else None)
+        entrada(w.cell(r, 2, tem.get(k) or valor), "0%" if pergunta.startswith("Sobra") else "@" if valor is None else None)
         w.cell(r, 3, ajuda).font = f(color="525C72")
     sim = DataValidation(type="list", formula1='"Sim,Não"', allow_blank=True)
     w.add_data_validation(sim)
@@ -73,9 +83,9 @@ def ficha(destino):
     for c, v in enumerate(EXEMPLO, 1):
         w.cell(5, c, v).font = f(italic=True, color="8A93A6")
     w.cell(5, 5).number_format = "#,##0.0000"
-    for r in range(6, 206):
-        for c in range(1, 6):
-            entrada(w.cell(r, c), "#,##0.0000" if c == 5 else None)
+    for r, p in zip(range(6, 206 + len(d.get("produtos", []))), [*d.get("produtos", []), *[{}] * 200]):
+        for c, v in enumerate([p.get("nome"), *("; ".join(p.get(k, [])) or None for k in ("termos", "excluir", "medidas")), p.get("custo")], 1):
+            entrada(w.cell(r, c, v), "#,##0.0000" if c == 5 else None)
     w.freeze_panes = "A5"
 
     w = wb.create_sheet("Documentos")
@@ -85,11 +95,15 @@ def ficha(destino):
     cabeca(w, 4, ["Documento", "Tem?", "Validade (dd/mm/aaaa)"], [40, 12, 24])
     sim = DataValidation(type="list", formula1='"Sim,Não"', allow_blank=True)
     w.add_data_validation(sim)
-    for r, nome in enumerate(NOMES.values(), 5):
+    docs = {x["tipo"]: x for x in d.get("documentos") or []}
+    for r, (tipo, nome) in enumerate(NOMES.items(), 5):
+        x = docs.get(tipo)
         w.cell(r, 1, nome).font = f()
-        entrada(w.cell(r, 2))
-        entrada(w.cell(r, 3), "dd/mm/yyyy")
+        entrada(w.cell(r, 2, None if d.get("documentos") is None else "Sim" if x and x.get("situacao") != "falta" else "Não"))
+        entrada(w.cell(r, 3, date.fromisoformat(x["validade"]) if x and x.get("validade") else None), "dd/mm/yyyy")
         sim.add(f"B{r}")
+    for w in wb:  # para quem for imprimir
+        w.page_setup.orientation, w.page_setup.fitToHeight, w.sheet_properties.pageSetUpPr = "landscape", 0, PageSetupProperties(fitToPage=True)
     Path(destino).parent.mkdir(parents=True, exist_ok=True)
     wb.save(destino)
     return Path(destino)
@@ -107,24 +121,14 @@ def cnpj_valido(s):
     return f"{s[:2]}.{s[2:5]}.{s[5:8]}/{s[8:12]}-{s[12:]}"
 
 
-def _numero(v):
-    if isinstance(v, bool) or v is None:
-        return None
-    if isinstance(v, (int, float)):
-        return float(v)
-    s = re.sub(r"[R$\s]", "", str(v))
-    if re.fullmatch(r"\d{1,3}(\.\d{3})+(,\d+)?|\d+,\d+", s):
-        s = s.replace(".", "").replace(",", ".")
-    return float(s) if re.fullmatch(r"\d+(\.\d+)?", s) else None
-
-
 def _data(v):
     if isinstance(v, datetime):
         return v.date()
     if isinstance(v, date):
         return v
+    m = re.fullmatch(r"(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})", str(v).strip())
     try:
-        return datetime.strptime(str(v).strip(), "%d/%m/%Y").date()
+        return date(int(m[3]) + (2000 if len(m[3]) == 2 else 0), int(m[2]), int(m[1])) if m else None
     except ValueError:
         return None
 
@@ -134,13 +138,23 @@ def _lista(v):
 
 
 def _sim(v):
-    return {"sim": True, "s": True, "nao": False, "n": False}.get(normalizar(str(v or "")))
+    m = re.match(r"(sim|s|nao|n)\b", normalizar(str(v or "")))  # "sim, tenho" e "não possui" também valem
+    return m[1][0] == "s" if m else None
+
+
+def _da_caixa(v):
+    """"28,90 cx 100" é o preço da caixa. Não divide sozinho, mas mostra a conta."""
+    m = re.fullmatch(r"\D*?(\d[\d.,]*)\D+?(\d{1,5})\D*", str(v))
+    p, n = (numero(m[1]), int(m[2])) if m else (None, 0)
+    return f". Se {m[1]} é o preço de {n} unidades, escreva {f'{p / n:.4f}'.rstrip('0').replace('.', ',')}" if p and n > 1 else ""
 
 
 def _termo(nome):
     """Sem as opções preenchidas, procura as palavras do próprio nome. A medida (75 x 75) sai, porque é comparada à parte;
     os outros números ficam: seringa de 10 ml não é a de 20."""
-    t = re.sub(r"[^a-z0-9,./ ]", " ", _DIM.sub(" ", normalizar(nome)))
+    t = _DIM.sub(" ", normalizar(nome).replace("%", " "))
+    t = re.sub(r"\b(?:tamanho|tam)\b\.? ?(?:pp|p|m|g|gg|xg|eg|unico|unica)?\b", " ", t)  # os tamanhos costumam ter o mesmo preço
+    t = re.sub(r"[^a-z0-9,./ ]", " ", t)
     return " ".join(p for p in (q.strip(",./") for q in t.split()) if p and p not in LIGACAO)
 
 
@@ -170,16 +184,18 @@ def ler(arquivo):
         cnpj = cnpj_valido(bruto)
         if not cnpj:
             erros.append("Empresa: o CNPJ não confere; veja se algum dígito foi trocado")
-    ufs = [u.upper() for u in re.split(r"[;,\s/]+", str(v["ufs"] or "")) if u]
+    ufs = []
+    for t in re.split(r"[;,/\n]+| e ", normalizar(str(v["ufs"] or ""))):  # aceita "RJ; ES", "RJ ES" e "Rio de Janeiro"
+        ufs += [ESTADOS[t.strip()]] if t.strip() in ESTADOS else t.upper().split()
     if not ufs or set(ufs) - UFS:
-        erros.append("Empresa: use siglas nos estados, como RJ; ES")
+        erros.append("Empresa: não reconheci os estados; use siglas, como RJ; ES")
     porte = _sim(v["porte"])
     if porte is None:
         erros.append("Empresa: responda Sim ou Não se é ME ou EPP")
     m = v["margem"]
     if isinstance(m, str) and m.endswith("%"):
-        m = (_numero(m[:-1]) or 0) / 100 if _numero(m[:-1]) is not None else None
-    m = _numero(m)
+        m = (numero(m[:-1]) or 0) / 100 if numero(m[:-1]) is not None else None
+    m = numero(m)
     if m is not None and 1 < m < 100:
         m /= 100
     if m is None or not 0 <= m < 1:
@@ -209,9 +225,9 @@ def ler(arquivo):
             erros.append(f"Produtos, linha {r}: não entendi a medida {ruins[0]}; escreva como 75 x 75 cm")
         elif ms:
             p["medidas"] = ms
-        p["custo"] = _numero(custo)
+        p["custo"] = numero(custo)
         if custo not in (None, "") and not (p["custo"] or 0) > 0:
-            erros.append(f"Produtos, linha {r}: o custo de {n} precisa ser um número maior que zero")
+            erros.append(f"Produtos, linha {r}: o custo de {n} precisa ser só o valor de uma unidade, como 0,38{_da_caixa(custo)}")
         produtos.append(p)
     if not produtos:
         erros.append("Produtos: preencha ao menos um produto")
@@ -272,12 +288,30 @@ def cadastrar(arquivo, pasta="clientes", atualizar=False):
 
 
 def encontrados(c, cl, agora):
-    """Quantos itens abertos cada produto acha hoje. Zero costuma ser palavra errada na ficha."""
-    n = {p.nome: 0 for p in cl.produtos}
+    """O que cada produto acha nos itens abertos: quantos, um exemplo e, se achou pouco, o que ficou de fora por pouco."""
+    achou, quase = {p.nome: [] for p in cl.produtos}, {p.nome: {} for p in cl.produtos}
     marcas = ",".join("?" * len(cl.ufs))
     for x in c.execute(f"""select i.descricao from itens i join compras c on c.id=i.compra
             where c.situacao=1 and c.encerra>? and c.uf in ({marcas})""", (agora.isoformat(timespec="seconds"), *cl.ufs)):
-        p = cl.produto_de(normalizar(x["descricao"]))
+        t = normalizar(x["descricao"])
+        p = cl.produto_de(t)
         if p:
-            n[p.nome] += 1
-    return n
+            achou[p.nome].append(" ".join(x["descricao"].split()))
+            continue
+        for p in cl.produtos:
+            if n := p.perto(t):
+                quase[p.nome].setdefault(t[:60], (n, " ".join(x["descricao"].split())))
+    return {n: dict(n=len(v), exemplo=v[0] if v else None,
+                    quase=[t for _, t in sorted(quase[n].values(), key=lambda q: -q[0])[:3]] if len(v) < 2 else []) for n, v in achou.items()}
+
+
+def custos_estranhos(c, cl):
+    """Custo muito longe do que o mercado cobra costuma ser o preço da caixa no lugar do da unidade."""
+    base, saida = precos.base(c, cl), []
+    for p in cl.produtos:
+        v = sorted(r["preco"] for r in base[p.nome])
+        if p.custo and len(v) >= 3:
+            meio = v[len(v) // 2]
+            if p.custo > 5 * meio or p.custo < meio / 20:
+                saida.append((p.nome, p.custo, meio))
+    return saida

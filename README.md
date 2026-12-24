@@ -48,7 +48,17 @@ Com a ficha de volta, cadastre. Se algo estiver errado, a ferramenta lista tudo 
 python -m radar cadastrar saida/ficha.xlsx
 ```
 
-O resultado mostra quantos itens abertos cada produto encontra. Zero costuma ser palavra errada na ficha. Para trocar os dados de quem já está cadastrado, acrescente `--atualizar`; a versão anterior fica em um arquivo `.bak`.
+O resultado mostra quantos itens abertos cada produto encontra, com um exemplo. Quando acha pouco, mostra o que ficou de fora: se for produto da empresa, copie as palavras dele para "Como aparece nos editais". Também avisa se um custo parece ser o da caixa, e não o de uma unidade.
+
+Para mudar custos, produtos ou validades de quem já está cadastrado, gere a ficha preenchida, altere e cadastre de novo. A versão anterior fica em um arquivo `.bak`:
+
+```bash
+python -m radar ficha --cliente acme
+```
+
+```bash
+python -m radar cadastrar saida/ficha-acme.xlsx --atualizar
+```
 
 ### Ajustar à mão
 
@@ -60,7 +70,7 @@ A ficha gera um arquivo em `clientes/`. Para mexer direto nele, ou criar um sem 
 | `ufs` | Estados onde a empresa entrega, como `["RJ", "ES"]`. |
 | `margem_minima` | Quanto precisa sobrar entre o custo e o teto para pagar imposto, frete e lucro. `0.25` é 25%. |
 | `termos_objeto` | Palavras que filtram o histórico de preços. Sem elas, o histórico busca tudo e demora muito mais. |
-| `produtos` → `termos` | Todas as palavras de um termo precisam aparecer no item, e a primeira logo no começo. |
+| `produtos` → `termos` | Todas as palavras de um termo precisam aparecer no item, e a primeira logo no começo. `10 ml` também acha "capacidade: 10", e `nº 16` também acha "nr 16" e "calibre: 16". |
 | `produtos` → `excluir` | Palavras inteiras que descartam o item. Termine com `*` para aceitar qualquer final. |
 | `produtos` → `medidas` | Só aceita itens com medida até 10% diferente. |
 | `produtos` → `custo` | Custo de **uma unidade** (uma luva, não a caixa). Use `null` se não souber. |

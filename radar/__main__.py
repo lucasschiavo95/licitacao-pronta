@@ -1,5 +1,6 @@
 """Uso: python -m radar   (sem mais nada, mostra a situação e o próximo passo)"""
 import argparse
+import json
 import re
 import sys
 import time
@@ -8,6 +9,7 @@ from pathlib import Path
 
 from . import analise, banco, cadastro, cliente, coleta, proposta, rotina, saida
 from .pncp import Pncp
+from .texto import reais
 
 
 def _mostrar(nome, r, t):
@@ -91,13 +93,18 @@ def _cadastrar(a):
         print(f"  Sem custo: {', '.join(sem)}. A sugestão desses itens será sempre Avaliar.")
     if cl.documentos is None:
         print("  Documentos não informados.")
-    achados = cadastro.encontrados(banco.abrir(a.banco), cl, saida.agora())
-    if any(achados.values()):
-        print("Itens abertos que combinam, no que já foi baixado:")
-        for n, q in achados.items():
-            print(f"  {q:4d}  {n}" + ("" if q else "  (confira as palavras na ficha)"))
-        print("  Confira no painel se são mesmo os produtos da empresa.")
-    print(f"Agora rode: python -m radar historico {slug}  e depois  python -m radar atualizar {slug}")
+    c, curto = banco.abrir(a.banco), lambda t: t if len(t) <= 150 else t[:150].rsplit(" ", 1)[0] + " …"
+    if c.execute("select 1 from itens limit 1").fetchone():
+        print("\nItens abertos que combinam, no que já foi baixado:")
+        for n, x in cadastro.encontrados(c, cl, saida.agora()).items():
+            print(f"  {x['n']:4d}  {n}" + (f"\n        exemplo: {curto(x['exemplo'])}" if x["n"] else ""))
+            for t in x["quase"]:
+                print(f"        ficou de fora: {curto(t)}")
+        print("  Se algo que ficou de fora é da empresa, copie as palavras dele para \"Como aparece nos editais\" na ficha.")
+    for n, custo, meio in cadastro.custos_estranhos(c, cl):
+        print(f"  Atenção: o custo de {n} é {reais(custo)}, e o mercado vende perto de {reais(meio)}. Confira se é o de uma unidade.")
+    falta = "" if c.execute("select 1 from resultados limit 1").fetchone() else f"  {RODE} historico {slug}\n"
+    print(f"\nPróximo passo:\n{falta}  {RODE} atualizar {slug}")
     return 0
 
 
@@ -147,10 +154,17 @@ def _situacao(arquivo):
 Outros comandos:
   {RODE} analise EDITAL        análise e planilha de lance; aceita o número ou o link do PNCP
   {RODE} proposta EDITAL       proposta em Word, com os lances da planilha
-  {RODE} ficha                 ficha em Excel para cadastrar uma empresa
+  {RODE} ficha                 ficha em Excel para cadastrar uma empresa; com --cliente NOME, já preenchida
   {RODE} cadastrar FICHA.xlsx  cadastra a empresa a partir da ficha
   {RODE} -h                    todos os comandos""")
     return 0
+
+
+def _sem_perfil(nome, e):
+    print("Perfil com problema:", e, file=sys.stderr)
+    if not (Path("clientes") / f"{nome}.json").exists() and _clientes():
+        print("Clientes cadastrados:", ", ".join(_clientes()), file=sys.stderr)
+    return 2
 
 
 def _escolher_cliente(a, p):
@@ -190,7 +204,8 @@ def main(argv=None):
         if n in ("atualizar", "historico"):
             q.add_argument("--limite", type=int, help="segundos máximos; o que faltar fica para a próxima vez")
     q = s.add_parser("ficha", help="cria a ficha em Excel para a empresa preencher")
-    q.add_argument("destino", nargs="?", default="saida/ficha.xlsx")
+    q.add_argument("destino", nargs="?")
+    q.add_argument("--cliente", help="traz a ficha já preenchida com os dados deste cliente, para atualizar")
     q = s.add_parser("cadastrar", help="cadastra o cliente a partir da ficha preenchida")
     q.add_argument("arquivo")
     q.add_argument("--atualizar", action="store_true", help="troca os dados de um cliente que já existe")
@@ -206,10 +221,19 @@ def main(argv=None):
     if a.cmd == "diaria":
         return _diaria(a)
     if a.cmd == "ficha":
+        d = None
+        if a.cliente:
+            try:
+                cliente.carregar(a.cliente)
+            except cliente.PerfilInvalido as e:
+                return _sem_perfil(a.cliente, e)
+            d = json.loads((Path("clientes") / f"{a.cliente}.json").read_text(encoding="utf-8"))
+        a.destino = a.destino or ("saida/ficha.xlsx" if not d else f"saida/ficha-{a.cliente}.xlsx")
         if Path(a.destino).exists():
             print(f"{a.destino} já existe. Escolha outro nome.", file=sys.stderr)
             return 2
-        print("Criado:", cadastro.ficha(a.destino))
+        print("Criado:", cadastro.ficha(a.destino, d))
+        print(f"Preencha as células amarelas e depois rode: {RODE} cadastrar {a.destino}" + (" --atualizar" if d else ""))
         return 0
     if a.cmd == "cadastrar":
         return _cadastrar(a)
@@ -217,10 +241,7 @@ def main(argv=None):
     try:
         cl = cliente.carregar(a.cliente)
     except cliente.PerfilInvalido as e:
-        print("Perfil com problema:", e, file=sys.stderr)
-        if not (Path("clientes") / f"{a.cliente}.json").exists() and _clientes():
-            print("Clientes cadastrados:", ", ".join(_clientes()), file=sys.stderr)
-        return 2
+        return _sem_perfil(a.cliente, e)
     c, hoje, falhas = banco.abrir(a.banco), saida.agora().date(), 0
     if a.cmd == "historico":
         t = time.monotonic()

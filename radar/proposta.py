@@ -13,7 +13,7 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 from openpyxl import load_workbook
 
-from .texto import medidas
+from .texto import medidas, numero
 
 MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
 _U = ("zero um dois três quatro cinco seis sete oito nove dez onze doze treze quatorze quinze dezesseis dezessete dezoito "
@@ -87,8 +87,10 @@ def ler_lances(arquivo, e, cl=None):
     col = {str(x.value): x.column for x in w[cab]} if cab else {}
     if not {"Seu lance (R$)", "Marca e modelo", "Registro na Anvisa"} <= set(col):
         raise LanceInvalido("a planilha é de uma versão antiga; gere outra com o comando analise")
-    num = lambda v: v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+    num = numero
     taxas = sum(num(w.cell(r, 3).value) or 0 for r in (5, 6, 7))
+    if taxas >= 1:
+        raise LanceInvalido(f"impostos, despesas e lucro somam {taxas:.0%} da venda; confira os percentuais no alto da planilha")
     frete = num(w.cell(8, 3).value) or 0
     por_n, itens, avisos, erros = {i["n"]: i for i in e["itens"]}, [], [], []
     for r in range(cab + 1, w.max_row + 1):
@@ -96,6 +98,7 @@ def ler_lances(arquivo, e, cl=None):
         if not isinstance(n, int):
             break
         v = w.cell(r, col["Seu lance (R$)"]).value
+        v = v if num(v) is None else num(v)
         if v in (None, ""):
             continue
         i = por_n.get(n)
@@ -114,12 +117,12 @@ def ler_lances(arquivo, e, cl=None):
             continue
         custo, emb = num(w.cell(r, col["Seu custo por unidade (R$)"]).value), num(w.cell(r, col["Un. por embalagem"]).value)
         qtds = sum(x["qtd"] for x in e["itens"])
-        if custo and emb and taxas < 1:
+        if custo and emb:
             minimo = math.ceil((custo * emb + (frete / qtds if qtds else 0)) / (1 - taxas) * 100 - 1e-9) / 100
             if v < Decimal(str(minimo)):
                 avisos.append(f"item {n}: o lance está abaixo do seu mínimo (R$ {_br(minimo)})")
         else:
-            avisos.append(f"item {n}: sem o custo, não dá para saber se o lance dá lucro")
+            avisos.append(f"item {n}: sem {'a quantidade por embalagem' if custo else 'o custo'}, não dá para saber se o lance dá lucro")
         if i["unitario"] and v < Decimal(str(i["unitario"])) / 2:
             avisos.append(f"item {n}: o lance fica abaixo de 50% do teto e o órgão pode pedir prova de custo")
         pedida, minhas = medidas(i["descricao"]), next((p.medidas for p in cl.produtos if p.nome == i["produto"]), []) if cl else []
@@ -134,7 +137,7 @@ def ler_lances(arquivo, e, cl=None):
     if erros:
         raise LanceInvalido("\n  - ".join(["corrija a planilha:", *erros]))
     if not itens:
-        raise LanceInvalido("nenhum lance preenchido na coluna Seu lance")
+        raise LanceInvalido(f"nenhum lance preenchido. Abra {arquivo} e preencha a coluna Seu lance dos itens que quer disputar.")
     return itens, avisos
 
 

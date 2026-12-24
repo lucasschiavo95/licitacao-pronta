@@ -10,6 +10,27 @@ from .texto import medida_compativel, medidas, normalizar
 INICIO = 60  # caracteres
 
 
+def _palavras(termo):
+    """"10 ml" e "nº 16" viram uma palavra só, porque o número sozinho apareceria em qualquer lugar do texto."""
+    t = re.sub(r"\b(\d+(?:[.,]\d+)?) ?(ml|litros?|l)\b", r"\1\2", normalizar(termo))
+    return re.sub(r"\b(?:numero|no|nr|n)[.:]? ?(\d+)\b", r"no\1", t).split()
+
+
+def _padrao(p):
+    """Como procurar cada palavra. O PNCP escreve "10 ml" e também "capacidade: 10"; "nº 16" e também "nr 16" ou "calibre 16"."""
+    if m := re.fullmatch(r"(\d+(?:[.,]\d+)?)(ml|l|litros?)", p):
+        n, ml = float(m[1].replace(",", ".")), m[2] == "ml"
+        v = [f"{re.escape(m[1])} ?" + ("ml" if ml else r"l(?:itros?)?")]
+        if not ml:
+            v.append(rf"{n * 1000:g} ?ml")
+        elif n >= 1000:
+            v.append(rf"{n / 1000:g}".replace(".", "[.,]") + r" ?l(?:itros?)?")
+        return re.compile(rf"(?<![\d.,])(?:{'|'.join(v)})\b" + (rf"|\bcapacidade\D{{0,12}}{re.escape(m[1])}(?![\d.,]*\d)(?! ?l)" if ml else ""))
+    if m := re.fullmatch(r"no(\d+)", p):
+        return re.compile(rf"\b(?:numero|no|nr|n|calibre|fr)[.:]?\s?0?{m[1]}\b|(?<![\d.,])0?{m[1]} ?(?:fr|ch|g)\b")
+    return re.compile(r"\b" + re.escape(p) + (r"(?![.,]?\d)" if p[-1].isdigit() else ""))  # 10 não é 100 nem 10,5
+
+
 class PerfilInvalido(ValueError):
     pass
 
@@ -20,11 +41,15 @@ class Produto:
         self.custo = d.get("custo")
         self.vendeu_por = d.get("vendeu_por")  # preço por unidade da última venda pública conhecida: {preco, data, municipio}
         self.medidas = medidas(" ; ".join(d.get("medidas", [])))
-        self._termos = [[re.compile(r"\b" + re.escape(p)) for p in normalizar(t).split()] for t in d["termos"]]
+        self._termos = [[_padrao(p) for p in _palavras(t)] for t in d["termos"]]
         # "não estéril" não pode acionar a exclusão de "estéril"
         # "excluir" compara palavras inteiras; termine com * para aceitar qualquer final (plumbifer*)
         self._excluir = [re.compile(r"(?<!nao )(?<!sem )\b" + re.escape(t.rstrip("*")) + ("" if t.endswith("*") else r"(?:e?s)?\b"))
                          for t in map(normalizar, d.get("excluir", []))]
+
+    def perto(self, texto):
+        """Quantas palavras do melhor termo aparecem, para mostrar o que quase combinou. Zero se nem a primeira aparece."""
+        return max((sum(bool(r.search(texto)) for r in t) for t in self._termos if t[0].search(texto[:INICIO])), default=0)
 
     def casa(self, texto):
         """texto já normalizado. Todas as palavras de um termo precisam aparecer, e a primeira logo no começo,

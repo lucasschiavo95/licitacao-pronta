@@ -7,6 +7,8 @@ from pathlib import Path
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.datavalidation import DataValidation
+from openpyxl.worksheet.properties import PageSetupProperties
 
 from . import prazos
 
@@ -118,9 +120,9 @@ def planilha(cl, e, destino):
         w.cell(r, 9, f'=IF(OR(G{r}="",E{r}=""),"",IF($C$5+$C$6+$C$7>=1,"",ROUNDUP((G{r}*E{r}+H{r})/(1-$C$5-$C$6-$C$7),2)))')
         w.cell(r, 10, f'=IF(OR(I{r}="",F{r}=""),"",1-I{r}/F{r})')
         w.cell(r, 11, f'=IF(F{r}="","",F{r}*0.5)')
-        w.cell(r, 13, f'=IF(L{r}="","",L{r}*C{r})')
-        w.cell(r, 14, f'=IF(L{r}="","Preencha o lance",IF(AND(F{r}<>"",L{r}>F{r}),"Acima do teto",IF(I{r}="","Falta o custo",'
-                      f'IF(L{r}<I{r},"Abaixo do seu mínimo",IF(AND(K{r}<>"",L{r}<K{r}),"Terá de provar o custo","Ok")))))')
+        w.cell(r, 13, f'=IF(ISNUMBER(L{r}),L{r}*C{r},"")')
+        w.cell(r, 14, f'=IF(L{r}="","Preencha o lance",IF(NOT(ISNUMBER(L{r})),"Digite só o número, sem R$",IF(AND(F{r}<>"",L{r}>F{r}),"Acima do teto",IF(E{r}="","Diga quantas unidades vêm na embalagem",IF(G{r}="","Falta o custo",IF(I{r}="","Confira os percentuais",'
+                      f'IF(L{r}<I{r},"Abaixo do seu mínimo",IF(AND(K{r}<>"",L{r}<K{r}),"Terá de provar o custo","Ok"))))))))')
         for c in range(1, 17):
             x = w.cell(r, c)
             x.font, x.border = F(color="0000FF" if c in (5, 7, 12, 15, 16) else "000000"), fio
@@ -137,9 +139,15 @@ def planilha(cl, e, destino):
         w[c].font = F(color="525C72")
     for c, t in enumerate([26, 60, 12, 12, 13, 11, 14, 13, 13, 11, 14, 12, 15, 22, 26, 20], 1):
         w.column_dimensions[get_column_letter(c)].width = t
-    w.column_dimensions["A"].width = 30
+    w.column_dimensions["A"].width = 8  # os rótulos do alto ocupam também a coluna B
+    so_numero = DataValidation(type="decimal", operator="greaterThanOrEqual", formula1="0", allow_blank=True, showErrorMessage=True,
+                               errorTitle="Só o número", error="Digite só o número, sem R$ e sem texto. Exemplo: 7,50")
+    w.add_data_validation(so_numero)
+    for faixa in ("C5:C8", f"E{L+1}:E{fim}", f"G{L+1}:G{fim}", f"L{L+1}:L{fim}"):
+        so_numero.add(faixa)
     w.row_dimensions[L].height = 44
     w.freeze_panes = w.cell(L + 1, 3)
+    w.page_setup.orientation, w.page_setup.fitToHeight, w.sheet_properties.pageSetUpPr = "landscape", 0, PageSetupProperties(fitToPage=True)
     q = wb.create_sheet("Documentos")
     for c, t in enumerate(["Documento", "Situação na sessão", "Validade", "Por que está aqui"], 1):
         x = q.cell(1, c, t)

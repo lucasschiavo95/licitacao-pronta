@@ -61,7 +61,8 @@ const falta=e=>{if(fim(e))return"Encerrado";const n=uteis(e);return e.sessao.sli
 
 // Nomes
 const nome=e=>/^(prefeitura|munic|fundo|estado|governo)/i.test(e.unidade||"")||!e.unidade?`${e.orgao}`:e.unidade;
-const cap=s=>(s===s.toUpperCase()?s.toLowerCase().replace(/(^|[\s(\-/])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(De|Da|Do|Das|Dos|E)\b/g,x=>x.toLowerCase()):s).replace(/\bMunicipio\b/g,"Município");
+const ACENTOS={Municipio:"Município",Saude:"Saúde",Sao:"São",Assistencia:"Assistência",Exercito:"Exército",Conceicao:"Conceição",Especificas:"Específicas",Educacao:"Educação",Fundacao:"Fundação",Administracao:"Administração"};
+const cap=s=>(s===s.toUpperCase()?s.toLowerCase().replace(/(^|[\s(\-/])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/ (De|Da|Do|Das|Dos|E|Em|Para)\b/g,x=>x.toLowerCase()).replace(/([-/ ])(Rj|Es|Sp|Mg)$/,(m,a,b)=>a+b.toUpperCase()).replace(/^Mrj\b/,"MRJ"):s).replace(/\b(Municipio|Saude|Sao|Assistencia|Exercito|Conceicao|Especificas|Educacao|Fundacao|Administracao)\b/g,x=>ACENTOS[x]);
 const onde=e=>{const n=cap(nome(e));return nrm(n).includes(nrm(e.municipio))?n:`${n}, ${e.municipio}`};
 const un1=(u,q)=>{u=(u||"").trim().toLowerCase();return q!==1&&/^(unidade|pacote|caixa|folha|rolo)$/.test(u)?u+"s":u};
 

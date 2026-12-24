@@ -58,6 +58,18 @@ def por_embalagem(unidade, descricao):
     return n or None
 
 
+def numero(v):
+    """Número de planilha ou digitado como texto: 7.5, "7,50", "R$ 1.234,56"."""
+    if isinstance(v, bool) or v is None:
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    s = re.sub(r"[R$\s]", "", str(v))
+    if re.fullmatch(r"\d{1,3}(\.\d{3})+(,\d+)?|\d+,\d+", s):
+        s = s.replace(".", "").replace(",", ".")
+    return float(s) if re.fullmatch(r"\d+(\.\d+)?", s) else None
+
+
 def reais(v):
     if v is None:
         return "sem valor"

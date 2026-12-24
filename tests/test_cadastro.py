@@ -8,8 +8,9 @@ from openpyxl import load_workbook
 
 from radar import __main__ as cli
 from radar import cadastro, proposta, saida
-from radar.cliente import PerfilInvalido, carregar
-from tests.test_radar import item, montar, perfil
+from radar.cliente import Cliente, PerfilInvalido, Produto, carregar
+from radar.texto import normalizar
+from tests.test_radar import AGORA, item, montar, perfil
 
 EMPRESA = {"Nome da empresa": "Saúde & Cia", "Razão social": "Saúde e Cia Ltda", "CNPJ": "11.222.333/0001-81",
            "Quem assina": "Ana Teste", "Cargo de quem assina": "Sócia"}
@@ -71,7 +72,7 @@ def test_cnpj(s, ok):
 
 @pytest.mark.parametrize("v,n", [("R$ 1.234,56", 1234.56), ("0,95", 0.95), ("1.234", 1234), ("1.25", 1.25), (2, 2), ("x", None), (None, None)])
 def test_numero_brasileiro(v, n):
-    assert cadastro._numero(v) == n
+    assert cadastro.numero(v) == n
 
 
 def test_nao_troca_cliente_sem_pedir_e_guarda_o_que_a_ficha_nao_pergunta(tmp_path):
@@ -124,7 +125,7 @@ def test_proposta_so_com_os_itens_que_tem_lance(tmp_path):
 
 
 @pytest.mark.parametrize("preenche,erro", [({}, "nenhum lance"), ({"L11": 3.17}, "passa do teto"), ({"L11": -1}, "maior que zero"),
-                                           ({"L11": "2,50"}, "maior que zero"), ({"L11": 2.12345}, "4 casas")])
+                                           ({"L11": "a combinar"}, "maior que zero"), ({"C5": 8, "L11": 2.5}, "somam"), ({"L11": 2.12345}, "4 casas")])
 def test_proposta_recusa_lance_errado(tmp_path, preenche, erro):
     cl, e, f = lances(tmp_path, [item()], preenche)
     with pytest.raises(proposta.LanceInvalido, match=erro):
@@ -160,7 +161,7 @@ def test_comandos_da_ficha_ao_cadastro(tmp_path, monkeypatch, capsys):
 
 
 @pytest.mark.parametrize("nome,t", [("Seringa 10 ml", "seringa 10 ml"), ("Manta SMS 75 x 75 cm", "manta sms"),
-                                    ("Luva p/ procedimento, tam. M", "luva procedimento tam"), ("Gaze 7,5 x 7,5 cm", "gaze")])
+                                    ("Luva p/ procedimento, tam. M", "luva procedimento"), ("Gaze 7,5 x 7,5 cm", "gaze")])
 def test_termo_tirado_do_nome(nome, t):
     assert cadastro._termo(nome) == t
 
@@ -169,3 +170,44 @@ def test_termo_tirado_do_nome(nome, t):
 def test_proposta_avisa_medida_diferente(tmp_path, d, avisa):
     cl, e, f = lances(tmp_path, [item(1, "Embalagem p/ esterilização SMS " + d, 4)], {"L11": 3, "O11": "Z"})
     assert ("o edital pede 90 x 100 cm" in " ".join(proposta.gerar(cl, e, f, tmp_path / "p.docx")[2])) is avisa
+
+
+def test_lance_digitado_com_reais_e_aceito(tmp_path):
+    cl, e, f = lances(tmp_path, [item()], {"L11": "R$ 2,50", "O11": "Marca Z"})
+    assert proposta.gerar(cl, e, f, tmp_path / "p.docx")[1] == Decimal("2500.00")
+
+
+def test_ficha_aceita_o_jeito_comum_de_preencher(tmp_path):
+    f = preencher(tmp_path, {"Estados onde entrega": "Rio de Janeiro e Espírito Santo"})
+    assert cadastro.ler(f)[1]["ufs"] == ["RJ", "ES"]
+    assert [str(cadastro._data(x)) for x in ("15/01/27", "15-1-2027", "15.01.2027", "31/02/2027", "logo")] == ["2027-01-15"] * 3 + ["None"] * 2
+    assert [cadastro._sim(x) for x in ("Sim, tenho", "não possui", "NÃO", "talvez", None)] == [True, False, False, None, None]
+    assert "escreva 0,289" in cadastro._da_caixa("28,90 cx 100") and cadastro._da_caixa("caro") == ""
+
+
+@pytest.mark.parametrize("nome,sim,nao", [
+    ("Seringa 10ml", ["Seringa material: polipropileno, capacidade: 10, tipo bico", "SERINGA DESC. 10 ML", "Seringa, Capacidade:Cerca 10 ML"],
+     ["Seringa descartável 20 ml, caixa com 10", "Seringa capacidade: 100", "Seringa 1 ml"]),
+    ("Sonda foley nº 16", ["Sonda Foley Nº 16 2 vias", "SONDA FOLEY NR 16", "Sonda Foley, calibre: 16"], ["Sonda Foley nº 18, caixa com 16", "Sonda Foley nº 6"]),
+    ("Álcool 70% 1 litro", ["Álcool etílico 70% 1000 ml", "ALCOOL 70 1L"], ["Álcool 70% 100 ml", "Álcool 70% 5 litros"]),
+    ("Cateter central 3 vias", ["Cateter central 3 vias"], ["Cateter central comprimento cerca 30, todas vias, mono lúmen"])])
+def test_numeros_do_produto(nome, sim, nao):
+    p = Produto({"nome": nome, "termos": [cadastro._termo(nome)]})
+    assert [t for t in sim if not p.casa(normalizar(t))] == [] and [t for t in nao if p.casa(normalizar(t))] == []
+
+
+def test_ficha_preenchida_volta_igual(tmp_path):
+    _, d = cadastro.ler(preencher(tmp_path))
+    d["produtos"][0].update(excluir=["campo", "plumb*"], medidas=["75 x 75 cm"], custo=None)
+    d["documentos"] = [{"tipo": "cnd_federal", "validade": "2027-03-01"}, {"tipo": "sicaf"}]
+    assert cadastro.ler(cadastro.ficha(tmp_path / "volta.xlsx", d))[1] == d
+
+
+def test_cadastro_mostra_o_que_ficou_de_fora_e_custo_de_caixa():
+    cl = Cliente({"nome": "B", "ufs": ["RJ"], "produtos": [{"nome": "Máscara tripla", "termos": ["mascara tripla"], "custo": 15.0}]}, "b")
+    c, _ = montar([item(1, "Máscara cirúrgica 3 camadas"), item(2, "Luva")], cl)
+    x = cadastro.encontrados(c, cl, AGORA)["Máscara tripla"]
+    assert x["n"] == 0 and x["quase"] == ["Máscara cirúrgica 3 camadas"]
+    assert cadastro.custos_estranhos(c, cl) == []
+    c, _ = montar([item()], cl, refs=[("Máscara tripla", .12, "Unidade")] * 3)
+    assert cadastro.custos_estranhos(c, cl) == [("Máscara tripla", 15.0, .12)]
