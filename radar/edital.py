@@ -8,15 +8,19 @@ from .texto import normalizar
 
 EXIGE, NAO_EXIGE, CONDICIONAL, NAO_ACHOU = "exige", "não exige", "depende", "não localizado"
 
-_NEGA = r"(?:nao (?:cabe|cabera|sera[o]? (?:exigid|necessari|admitid|permitid)\w*|havera|se aplica|ha exigencia|e (?:exigid|necessari)\w*)|dispensad[ao]|inexigivel|vedad[ao])"
+_NEGA = r"(?:nao (?:cabe|cabera|sera[o]? (?:exigid|solicitad|necessari|admitid|permitid)\w*|havera|se aplica|ha exigencia|e (?:exigid|necessari)\w*|requer demonstracao)|(?<!nao sera )(?<!nao )dispensad[ao]|inexigivel|vedad[ao])"
+# amostra e garantia: "não será permitida a troca da amostra" ou "vedada a devolução" não dispensam ninguém
+_NEGA_PEDIDO = (r"(?:nao (?:cabe|cabera|sera[o]? (?:exigid|solicitad|necessari)\w*|havera(?! devoluc)|se aplica|ha exigencia"
+                r"|e (?:exigid|necessari)\w*)|(?<!nao sera )(?<!nao )dispensad[ao]|inexigivel)")
 # "não será exigida nas seguintes hipóteses" e "poderá ser dispensada" são exceções: a regra continua sendo exigir
 _EXCECAO = (r"nao sera[o]? exigid\w* (?:apenas |somente )?(?:n[ao]s? (?:seguintes? )?(?:hipotese|caso|situac)|quando|se |caso )"
+            r"|dispensad\w* d[aeo]s? [^.;]{0,90}(?:licitante|empresa|fornecedor)s? que\b|dispensad\w* d[aeo]s? [^.;:]{0,40}amostras? ?:"  # só alguns ficam livres
             r"|podera[o]? ser dispensad|como regra geral|dispensad\w* (?:apenas |somente )?(?:quando|caso|se |n[ao]s? (?:seguintes? )?(?:hipotese|caso))")
-_COND = r"\b(?:caso|quando|se) (?:o |a |houver |for |haja )?(?:termo de referencia |edital |exigid|necessari|solicitad|previst|exija)"
+_COND = r"\b(?:caso|quando|se) (?:o |a |houver |for |haja )?(?:termo de referencia\b|edital |exigid|necessari|solicitad|previst|exija)"
 
 # id, título, padrão, padrão do valor destacado, tipo de documento do cliente
 REGRAS = [
-    ("registro", "Registro na Anvisa", r"(?:registro(?! de precos)|cadastro|notificacao|regularizacao|isencao)[^.;]{0,90}(?:anvisa|ministerio da saude|vigilancia sanitaria)|(?:anvisa|ministerio da saude)[^.;]{0,60}(?:registro|cadastro)", None, "registro_anvisa"),
+    ("registro", "Registro na Anvisa", r"(?:registro(?! de precos)|cadastro(?! nacional)|notificacao|regularizacao|isencao)[^.;]{0,90}(?:anvisa|ministerio da saude|vigilancia sanitaria)|(?:anvisa|ministerio da saude)[^.;]{0,60}(?:registro|cadastro(?! nacional))", None, "registro_anvisa"),
     ("afe", "Autorização de funcionamento (AFE)", r"autorizacao de funcionamento|\bafe\b", None, "afe"),
     ("licenca", "Licença sanitária", r"(?:licenca|alvara)(?: de funcionamento)?(?: da)?(?: vigilancia)? sanitari[ao]|licenca (?:de funcionamento )?(?:emitida |expedida )?(?:pel[ao]|da) (?:vigilancia|orgao) sanitari[ao]", None, "licenca_sanitaria"),
     ("laudos", "Laudos e normas técnicas", r"\b(?:nbr|iso|astm|abnt)\s*(?:nbr|iso|/|-)*\s*(?:iso )?\d{3,5}|laudos? (?:tecnic|laborator|de ensaio)|certificado de boas praticas", r"\b(?:abnt|nbr|iso|astm)[ /-]*(?:nbr|iso)?[ -]*\d{3,5}(?:-\d+)?", "laudos"),
@@ -32,21 +36,48 @@ REGRAS = [
     ("trabalhista", "Certidão trabalhista (CNDT)", r"\bcndt\b|debitos trabalhistas|justica do trabalho", None, "cndt"),
     ("sicaf", "Cadastro no SICAF", r"\bsicaf\b", None, "sicaf"),
     ("garantia", "Garantia de proposta ou de contrato", r"garantia (?:da |de |do )?(?:proposta|contratacao|contratual|execucao|contrato)", r"\d{1,3}(?:,\d{1,2})? ?%", None),
-    ("envio", "Prazo para enviar proposta e documentos", r"(?:prazo|em ate|no minimo)[^.;]{0,40}\bhoras?\b[^.;]{0,160}(?:proposta|document|habilitacao)|(?:proposta|document|habilitacao)[^.;]{0,160}(?:prazo|em ate)[^.;]{0,40}\bhoras?\b", r"\d{1,2} ?(?:\([a-z ]+\) )?horas?", None),
+    ("envio", "Prazo para enviar proposta e documentos", r"(?:prazo|em ate|no minimo)[^.;]{0,40}\bhoras?\b[^.;]{0,160}(?:proposta|document|habilitacao)|(?:proposta|document|habilitacao)[^.;]{0,160}(?:prazo|em ate)[^.;]{0,40}\bhoras?\b", r"\d{1,2} ?(?:\([a-z ]+\) )?horas?|\b(?:uma|duas|tres|quatro|vinte e quatro) horas?", None),
     ("inexequivel", "Preço baixo demais", r"inexequi[a-z]+[^.;]{0,160}\d{2} ?%|\d{2} ?%[^.;]{0,160}inexequi", r"\d{2} ?%", None),
     ("validade", "Validade da proposta", r"validade da(?:s)? propostas?[^.;]{0,80}dias|propostas?[^.;]{0,40}validade[^.;]{0,60}dias", r"\d{2,3} ?(?:\([a-z ]+\) )?dias", None),
-    ("entrega", "Prazo de entrega", r"(?:prazo (?:maximo )?(?:de|para) (?:a )?entrega|entreg(?:a|ue|ues)[^.;]{0,50}(?:prazo|em ate|no maximo))[^.;]{0,110}(?:dias|horas)", r"\d{1,3} ?(?:\([a-z ]+\) )?(?:dias(?: uteis| corridos)?|horas)", None),
+    ("entrega", "Prazo de entrega", r"(?:prazo (?:maximo )?(?:de|para) (?:a )?entrega|entreg(?:a|ue|ues)[^.;]{0,50}(?:prazo|em ate|no maximo))[^.;]{0,110}(?:dias|horas)"
+     r"|prazo de entrega[^.;]{0,120}localizacao"  # um prazo por região
+     r"|fornecimento (?:dar.se.a|sera)[^.;]{0,80}prazo[^.;]{0,60}(?:dias|horas)"
+     r"|prazo (?:nao superior a|maximo de|de ate|de)[^.;]{0,30}(?:dias|horas)[^.;]{0,60}(?:solicitacao de entrega|ordem de fornecimento|autorizacao de fornecimento|nota de empenho)",
+     r"\d{1,3} ?(?:\([a-z ]+\) ?)?(?:dias(?: uteis| corridos)?|horas)", None),
     ("minimo", "Pedido mínimo", r"(?:pedido|quantidade|lote|quantitativo)s? minim[oa]s?", None, None),
-    ("pagamento", "Prazo de pagamento", r"pagamento[^;]{0,160}(?:prazo|em ate|ate)[^.;]{0,60}\bdias|(?:prazo|em ate)[^.;]{0,60}\bdias\b[^.;]{0,60}pagamento|pagamento[^;]{0,200}\bate o \d{1,3}o?\b[^.;]{0,20}\bdia", r"\d{1,3}o? ?(?:\([a-z ]+\) )?dias?(?: uteis| uteil| corridos?)?", None),
+    ("pagamento", "Prazo de pagamento", r"pagamento[^;]{0,160}(?:prazo|em ate|ate)[^.;]{0,60}\bdias|(?:prazo|em ate)[^.;]{0,60}\bdias\b[^.;]{0,60}pagamento|pagamento[^;]{0,200}\bate o \d{1,3}o?\b[^.;]{0,20}\bdia"
+     r"|prazo (?:para|de) (?:o )?pagamento[^.;]{0,60}\bdias|pagamentos? sera\w* efetuad[^;]{0,220}\bem \d{1,3} ?(?:\([a-z ]+\) ?)?dias", r"\d{1,3}o? ?(?:\([a-z ]+\) )?dias?(?: uteis| uteil| corridos?)?", None),
 ]
 # frases que usam as mesmas palavras com outro sentido
-EVITAR = {"afe": r"estrangeir|no brasil", "minimo": r"atestad|capacidade tecnica|somatorio|maxim|amostra|catmat|unid(?:ade)?\s+medida",
+EVITAR = {"afe": r"estrangeir|no brasil", "minimo": r"atestad|capacidade tecnica|somatorio|maxim|amostra|catmat|estoque|sensibilidade|\bbula\b|unid(?:ade)?\s+medida",
           "licenca": r"estrangeir", "pagamento": r"multa|garantia de execucao",
-          "entrega": r"inferior a|validade (?:minima|de no minimo)|entrega imediata",
+          "entrega": r"\bxx+\b|inferior a|validade (?:minima|de no minimo)|entrega imediata",
           "laudos": r"reciclad|biodegrad"}
-PERTO = {"entrega": r"amostra"}  # só na própria frase: a cláusula vizinha pode falar de amostra
+# só na própria frase, porque a cláusula vizinha pode falar do outro assunto
+PERTO = {"entrega": r"amostra|previsao de entrega|urgencia|emergencia|que antecede|vencimento|assinar|para assinatura|substitui",
+         # a lista padrão de infrações cita amostra e garantia mesmo quando o edital não pede nenhuma das duas
+         "amostra": r"deixar de apresentar (?:a )?amostras?(?:,? (?:quando|se) [a-z ]{3,25})?(?:;|\.| ou\b|$)|amostra em desacordo|amostras?[^.;]{0,40}(?:recolhid|retirad|devolvid|descartad)|"
+                    r"amostras? falsificad|vistoria previa amostra|amostras? (?:ou prova de conceito, salvo|por segundo)|taxa de amostra|\ba nao exigencia de amostra",
+         "garantia": r"execucao da garantia contratual para|perda da garantia|liberacao da garantia|garantia contratual \d{1,3} \d",
+         "envio": r"inexequi|exequibilidade|justificativa|viabilidade",
+         "pagamento": r"valor da garantia|regulariza|parcelamento|recebidos? provisoriamente|vigencia"}
+_FIRME = re.compile(r"\bexigira|sera[o]? exigid|dever\w+ apresentar (?:as? )?amostra")
+_DIZ = re.compile(r"\b(?:nao|sera|serao|dever|deve|exig|apresent|solicit|havera|podera|entreg)")
+
+
+def _so_titulo(norm, m):
+    """"7.1.5. Amostra e/ou demonstração" ou "13 DA GARANTIA DA EXECUÇÃO": nome de seção, sem dizer se exige."""
+    if len(norm) < 70 and not _DIZ.search(norm):
+        return True
+    if re.search(r"\bda exigencia d[ae] $", norm[:m.start()]) and not _DIZ.search(norm[m.end():m.end() + 80]):
+        return True
+    return not norm[m.end():].strip(" .:-–") and bool(re.search(r"(?:\d[.)]? ?[–-]? ?(?:d[aeo]s? )?|\bda exigencia d[ae] )$", norm[:m.start()]))
+
+
 FATOS = {"envio", "validade", "entrega", "pagamento", "inexequivel"}  # são prazos e regras: nunca "depende"
-_COMP = [(i, t, re.compile(p), re.compile(v) if v else None, d) for i, t, p, v, d in REGRAS]
+_POR_EXTENSO = r"\b(?:dois|tres|quatro|cinco|sete|oito|dez|quinze|vinte|trinta|quarenta e cinco|quarenta|sessenta|noventa) dias(?: uteis| corridos)?"
+OPCIONAIS = ("amostra", "garantia")  # o órgão escolhe se pede
+_COMP = [(i, t, re.compile(p), re.compile(v + "|" + _POR_EXTENSO if i in ("entrega", "pagamento") else v) if v else None, d) for i, t, p, v, d in REGRAS]
 _CLAUSULA = re.compile(r"\n(?=[ \t]*\d{1,2}(?:\.\d{1,3})+\.?[ \t)–-])"
                        r"|(?<=[.;:])[ \t]+(?=\d{1,2}(?:\.\d{1,3})+\.?[ \t]*[–-]?[ \t]*[A-ZÀ-Ú][a-zà-ú])")
 _NUM = re.compile(r"^\s*(\d{1,2}(?:\.\d{1,3})+)")
@@ -88,7 +119,8 @@ def clausulas(paginas):
             pos = ini + len(parte)
             for k in range(0, len(parte), 1800):  # texto sem numeração vira blocos
                 pedaco = parte[max(0, k - 200):k + 1800]
-                limpo = " ".join(pedaco.split())
+                # alguns PDFs perdem o til e deixam um espaço no lugar: "Na o havera", "contrataça o"
+                limpo = re.sub(r"\b([Nn])a o\b|(ç)a o\b", lambda m: (m[1] or m[2]) + "ão", " ".join(pedaco.split()))
                 if limpo:
                     onde = ini + max(0, k - 200) + len(pedaco) - len(pedaco.lstrip())
                     m = _NUM.match(parte)
@@ -96,13 +128,22 @@ def clausulas(paginas):
     return saida
 
 
-def _estado(norm, m):
-    antes, depois = norm[max(0, m.start() - 110):m.start()], norm[m.end():m.end() + 90]
+def _estado(norm, m, nega=_NEGA):
+    antes, depois = norm[max(0, m.start() - 190):m.start()], norm[m.end():m.end() + 130]
     antes, depois = re.split(r"[.;:]\s", antes)[-1], re.split(r"[.;]\s", depois)[0]
-    if re.search(_EXCECAO, antes[-60:] + " " + m.group(0) + " " + depois[:80]):
+    if re.search(_EXCECAO, antes[-60:] + " " + m.group(0) + " " + depois):
         return CONDICIONAL
-    if re.search(_NEGA, antes[-60:]) or re.search(_NEGA, depois[:60]):
+    if re.match(r" ?\([^)]{0,50}\) nao\b", norm[m.end():]):  # quadro-resumo: "Garantia de proposta (art. 58) Não"
         return NAO_EXIGE
+    # "não será exigida, em nenhuma hipótese ou fase do julgamento, a apresentação de amostra"
+    longe = re.search(r"nao sera[o]? (?:exigid|solicitad)\w*\b([^:]*)$", antes)
+    if longe and not re.search(r"\bdever|\bsera|\bmas\b|\bporem\b|exceto|salvo", longe[1]):
+        return NAO_EXIGE
+    antes = antes[-110:]
+    perto = re.search(nega + r"(.*)$", antes[-60:])
+    if perto and not re.search(r"\bmas\b|\bporem\b|\bdever", perto[perto.lastindex]) or re.search(nega, depois[:60]):
+        return NAO_EXIGE
+    depois = depois[:90]
     if re.search(_COND, antes + " " + m.group(0) + depois[:30]):
         return CONDICIONAL
     return EXIGE
@@ -128,15 +169,24 @@ def ler(paginas):
     for rid, titulo, padrao, valor, doc in _COMP:
         achados = []
         for a, p, i, t, norm in cl:
+            estados = set()
             for m in padrao.finditer(norm):
                 if rid in EVITAR and re.search(EVITAR[rid], norm[max(0, m.start() - 160):m.end() + 160]):
                     continue
-                if rid in PERTO and re.search(PERTO[rid], norm[max(0, m.start() - 40):m.end() + 20]):
+                if rid in PERTO and re.search(PERTO[rid], norm[max(0, m.start() - 40):m.end() + 45]):
                     continue
-                e = EXIGE if rid in FATOS else _estado(norm, m)
+                if rid in OPCIONAIS and _so_titulo(norm, m):
+                    continue
+                e = EXIGE if rid in FATOS else _estado(norm, m, _NEGA_PEDIDO if rid in OPCIONAIS else _NEGA)
+                if e in estados:
+                    continue
+                estados.add(e)
                 v = valor.findall(re.split(r"[.;]\s", norm[max(0, m.start() - 60):m.start()])[-1] + norm[m.start():m.end() + 200]) if valor else []
+                if rid == "entrega" and "localizacao" in m.group(0):
+                    v = []
                 achados.append((_peso(a) + (0 if v or not valor else .5), e, v, a, p or None, _rotulo(t, m.start() + 12, i), _trecho(t, m.start(), m.end())))
-                break
+                if rid not in OPCIONAIS:  # nas opcionais, o título "Garantia" vem logo antes do "não haverá"
+                    break
         if not achados:
             saida.append(dict(id=rid, titulo=titulo, estado=NAO_ACHOU, valor="", provas=[], documento=doc))
             continue
@@ -145,17 +195,28 @@ def ler(paginas):
         neg = [x for x in firmes if x[1] == NAO_EXIGE and x[0] < 2]
         exige = [x for x in firmes if x[1] == EXIGE and x[0] < 1]
         estado = firmes[0][1]
-        if neg and rid in ("amostra", "garantia"):
+        if rid in OPCIONAIS and any(x[2] for x in exige):  # pede com prazo ou percentual: vale mais que uma negativa solta
+            nega = [x for x in neg if x[0] < 1]
+            if nega:  # o edital pede e o termo dispensa, ou o contrário: mostra os dois trechos
+                firmes, estado = [max(exige, key=lambda x: bool(x[2])), nega[0]], CONDICIONAL
+            else:
+                estado = EXIGE
+        elif neg and rid in OPCIONAIS:
             firmes, estado = neg + firmes, NAO_EXIGE
+        elif rid in OPCIONAIS and any(x[1] == CONDICIONAL for x in achados) and not any(
+                x[1] == EXIGE and (x[2] or _FIRME.search(_mesmo_tamanho(x[6]))) for x in achados):
+            # "caso o termo de referência exija amostra", seguido de como ela será avaliada: o modelo padrão, sem pedir de fato
+            firmes, estado = achados, CONDICIONAL
         elif exige:
             estado = EXIGE
-        firmes = sorted(firmes, key=lambda x: (x[1] != estado, x[0]))
+        if estado != CONDICIONAL or rid not in OPCIONAIS or not any(x[1] == NAO_EXIGE for x in firmes):
+            firmes = sorted(firmes, key=lambda x: (x[1] != estado, x[0]))
         vs = []
         if estado != NAO_EXIGE:
             fonte = firmes if rid == "laudos" else firmes[:1]
             for x in fonte:
                 for v in x[2]:
-                    v = re.sub(r" ?\([a-z ]+\)", "", v).strip()
+                    v = " ".join(re.sub(r" ?\([a-z ]+\)", " ", v).split())
                     v = v.upper() if rid == "laudos" else v.replace("uteis", "úteis").replace("o dia", "º dia")
                     if v not in vs:
                         vs.append(v)

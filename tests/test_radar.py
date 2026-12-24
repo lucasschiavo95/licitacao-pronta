@@ -344,3 +344,73 @@ def test_registro_de_precos_e_tabela_de_quantidades_nao_contam():
 def test_porcentagem_com_virgula():
     t = "9.25. Deverão comprovar o capital mínimo ou o patrimônio líquido mínimo de 0,75% do valor estimado."
     assert next(e for e in edital.ler([("tr.pdf", 1, t)]) if e["id"] == "patrimonio")["valor"] == "0,75%"
+
+
+INFRACOES = ("14.1.2. não mantiver a proposta; 14.1.2.4. deixar de apresentar amostra; 14.1.2.5. apresentar proposta ou amostra em "
+             "desacordo com as especificações do edital; 14.1.7.3. apresentar amostra falsificada ou deteriorada.")
+
+
+# cada caso saiu de um edital real em que a leitura errou
+@pytest.mark.parametrize("texto,regra,estado,valor", [
+    (INFRACOES, "amostra", "não localizado", ""),
+    ("d) deixar de apresentar amostra; ou e) apresentar proposta ou amostra em desacordo com as especificações;", "amostra", "não localizado", ""),
+    ("19.1.2.4. deixar de apresentar amostra quando exigível;", "amostra", "não localizado", ""),
+    ("Exclusiva MEI/ME/EPP Vistoria Prévia Amostra Não Não Não", "amostra", "não localizado", ""),
+    (INFRACOES + "\n17.1. Conforme o Termo de Referência, não será solicitada amostra.", "amostra", "não exige", ""),
+    (INFRACOES + "\n15.8. A licitante deverá apresentar a amostra no prazo de 5(cinco) dias úteis.", "amostra", "exige", "5 dias úteis"),
+    ("O licitante que deixar de apresentar amostra no prazo de 3 (três) dias úteis será desclassificado.", "amostra", "exige", "3 dias úteis"),
+    ("7.1.5. Amostra e/ou demonstração\n7.1.5.1. Não será exigida, como regra geral, a apresentação de amostras.\n"
+     "7.1.5.2. A não exigência de amostra prévia decorre da natureza dos materiais.", "amostra", "depende", ""),
+    ("8.15. Caso o Termo de Referência exija a apresentação de amostra, o licitante deverá apresentá-la.\n8.16. Será divulgado o local "
+     "para a avaliação das amostras.", "amostra", "depende", ""),
+    ("4.14. Ficará dispensado da entrega da amostra e laudos de ensaios laboratoriais o licitante que apresentar Atestado emitido pela SDAB.",
+     "amostra", "depende", ""),
+    ("Caso o Termo de Referência/Projeto Básico exija a apresentação de amostra, o licitante deverá apresentá-la.", "amostra", "depende", ""),
+    ("Não manter a proposta, inclusive na apresentação de amostra ou prova de conceito, salvo em decorrência de fato superveniente;",
+     "amostra", "não localizado", ""),
+    ("TAXA DE AMOSTRAGEM: ALTA FREQUÊNCIA DE 8000 AMOSTRAS POR SEGUNDO", "amostra", "não localizado", ""),
+    ("25 SANÇÕES ADMINISTRATIVAS 30 26 GARANTIA CONTRATUAL 31 27 28 ANULAÇÃO", "garantia", "não localizado", ""),
+    ("O vencedor terá prazo máximo de 05 (cinco) dias corridos para assinatura da Nota de Empenho.", "entrega", "não localizado", ""),
+    ("4.26. Se o valor da garantia for utilizado em pagamento de obrigação, fará a reposição no prazo de 10 (dez) dias úteis.",
+     "pagamento", "não localizado", ""),
+    ("A entrega não requer demonstração prévia de aptidão técnica por meio de atestados de capacidade técnica.", "atestado", "não exige", ""),
+    ("deverá encaminhar a proposta adequada ao último lance, no prazo de duas horas, contado da convocação.", "envio", "exige", "duas horas"),
+    ("4.4. As amostras deverão ser entregues no prazo de 5 (cinco) dias úteis.\n12.2 Na avaliação de amostras, os objetos não requerem "
+     "orientações.", "amostra", "exige", "5 dias úteis"),
+    ("Sem o atestado, este não será dispensado da entrega de amostra.", "amostra", "exige", ""),
+    ("5.1. O prazo de entrega é de 360 (trezentos e sessenta) dias, contados da assinatura do contrato.", "entrega", "exige", "360 dias"),
+    ("8.19.1. As amostras deverão ser entregues no prazo de 3 (três) dias úteis.\n4.7. Não será exigida amostra.", "amostra", "depende", "3 dias úteis"),
+    ("4.5.1. Na o havera necessidade de amostra.", "amostra", "não exige", ""),
+    ("2 Apresentar proposta comercial/ amostra em desacordo com edital.", "amostra", "não localizado", ""),
+    ("6.12.9 As amostras entregues deverão ser recolhidas pelos licitantes no prazo de 15 (quinze) dias.", "amostra", "não localizado", ""),
+    ("1.5 O fornecimento será efetuado em prazo de entrega não superior a quinze dias úteis, contados da nota de empenho.", "entrega", "exige", "quinze dias úteis"),
+    ("6.12.6 Se ocorrer a reprovação das amostras de um item do grupo não será permitida a arrematação parcial.", "amostra", "exige", ""),
+    ("4.51. Não será exigida, em nenhuma hipótese ou fase do julgamento das propostas e habilitação técnica deste certame, a apresentação "
+     "de amostra física dos servidores.", "amostra", "não exige", ""),
+    ("4.1. Não será exigida garantia, mas o licitante deverá entregar amostra.", "amostra", "exige", ""),
+    ("6.13 Estarão dispensadas de apresentação de amostras: a) marcas já aprovadas.\n6.12.1 A licitante deverá apresentar amostra em 10 (dez) dias.",
+     "amostra", "exige", "10 dias"),
+    ("Da exigência de amostra: Documento: TR_120645-000131-2026 - Página 3/19 - Hash MD5: 4dc1519a", "amostra", "não localizado", ""),
+    ("Garantia de proposta (art. 58 da Lei 14.133/2021) Não Valor Estimado da Contratação", "garantia", "não exige", ""),
+    ("considerar o preço inexequível, concederá o prazo de 02 (duas) horas para que demonstre a viabilidade do proposto com documentos.",
+     "envio", "não localizado", ""),
+    ("13 DA GARANTIA DA EXECUÇÃO\n13.1 Conforme regras constantes do Termo de Referência.", "garantia", "não localizado", ""),
+    ("III - execução da garantia contratual para: a) ressarcimento da Administração;", "garantia", "não localizado", ""),
+    ("Garantia da contratação 4.5. Não haverá exigência da garantia da contratação.", "garantia", "não exige", ""),
+    ("15.1 O contrato conta com garantia de execução correspondente a 2% (dois por cento) do valor.", "garantia", "exige", "2%"),
+    ("6.4.4. O fornecedor deverá enviar a previsão de entrega dos insumos em até 24 (vinte e quatro) horas.", "entrega", "não localizado", ""),
+    ("5.2. Em situações de urgência, a entrega deverá ocorrer no prazo máximo de 04 (quatro) horas.", "entrega", "não localizado", ""),
+    ("6.5.8. O prazo de entrega será fixado de acordo com a localização da cidade: a) Nordeste: 20 (vinte) dias; b) Sudeste: 15(quinze) dias.", "entrega", "exige", ""),
+    ("11.2. O prazo de entrega será de IMEDIATO à 07(sete)DIAS ÚTEIS, a contar da Nota de Empenho.", "entrega", "exige", "07 dias úteis"),
+    ("5.1. O fornecimento dar-se-á em remessa única, no prazo de até 10 (dez) dias úteis, contados da Nota de Empenho.", "entrega", "exige", "10 dias úteis"),
+    ("com prazo não superior a 10 (dez) dias úteis após recebimento da solicitação de entrega.", "entrega", "exige", "10 dias úteis"),
+    ("ficará assegurado o prazo de 05 (cinco) dias úteis para a regularização da documentação, pagamento ou parcelamento do débito.", "pagamento", "não localizado", ""),
+    ("8. MEDIÇÃO E PAGAMENTO Recebimento 8.1. Os bens serão recebidos provisoriamente, no prazo de até 05 (cinco) dias.", "pagamento", "não localizado", ""),
+    ("23.1. Os pagamentos serão efetuados pelo Município, em moeda corrente nacional, em 30 dias corridos.", "pagamento", "exige", "30 dias corridos"),
+    ("O prazo para pagamento será de 30 (trinta) dias, contados do protocolo.", "pagamento", "exige", "30 dias"),
+    ("convocar a licitante para apresentar, no prazo de 24 (vinte e quatro) horas, justificativa acompanhada de documentos.", "envio", "não localizado", ""),
+    ("manter, em estoque, o quantitativo mínimo de bens necessários.", "minimo", "não localizado", ""),
+    ("INSTITUTO, órgão do Ministério da Saúde, inscrito no Cadastro Nacional de Pessoas Jurídicas.", "registro", "não localizado", "")])
+def test_erros_achados_em_editais_reais(texto, regra, estado, valor):
+    x = le(texto)[regra]
+    assert (x["estado"], x["valor"]) == (estado, valor)
