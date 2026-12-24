@@ -414,3 +414,10 @@ INFRACOES = ("14.1.2. não mantiver a proposta; 14.1.2.4. deixar de apresentar a
 def test_erros_achados_em_editais_reais(texto, regra, estado, valor):
     x = le(texto)[regra]
     assert (x["estado"], x["valor"]) == (estado, valor)
+
+
+def test_prova_da_amostra_mostra_quem_pede():
+    t = ("8.15. Será divulgado o local para a avaliação das amostras, cuja presença será facultada aos interessados.\n"
+         "8.16. O licitante classificado em primeiro lugar deverá apresentar amostra, sob pena de não aceitação.")
+    x = [x for x in edital.ler([("EDITAL.pdf", 1, t)]) if x["id"] == "amostra"][0]
+    assert x["estado"] == "exige" and x["provas"][0]["item"] == "8.16"

@@ -62,6 +62,8 @@ PERTO = {"entrega": r"amostra|previsao de entrega|urgencia|emergencia|que antece
          "envio": r"inexequi|exequibilidade|justificativa|viabilidade",
          "pagamento": r"valor da garantia|regulariza|parcelamento|recebidos? provisoriamente|vigencia"}
 _FIRME = re.compile(r"\bexigira|sera[o]? exigid|dever\w+ apresentar (?:as? )?amostra")
+# só escolhe qual trecho mostrar; não decide se exige
+_PEDE = re.compile(_FIRME.pattern + r"|sera[o]? solicitad|dever\w+ (?:entregar|enviar) (?:as? )?amostra|(?<!exigencia de )amostras? (?:dever|poderao ser entregue)")
 _DIZ = re.compile(r"\b(?:nao|sera|serao|dever|deve|exig|apresent|solicit|havera|podera|entreg)")
 
 
@@ -210,7 +212,9 @@ def ler(paginas):
         elif exige:
             estado = EXIGE
         if estado != CONDICIONAL or rid not in OPCIONAIS or not any(x[1] == NAO_EXIGE for x in firmes):
-            firmes = sorted(firmes, key=lambda x: (x[1] != estado, x[0]))
+            # como prova, prefere quem pede ("deverá apresentar amostra") a quem só descreve a avaliação
+            firmes = sorted(firmes, key=lambda x: (x[1] != estado, x[0] + (
+                .25 if rid == "amostra" and estado == EXIGE and not _PEDE.search(_mesmo_tamanho(x[6])) else 0)))
         vs = []
         if estado != NAO_EXIGE:
             fonte = firmes if rid == "laudos" else firmes[:1]
