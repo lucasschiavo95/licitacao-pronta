@@ -32,6 +32,8 @@ O LibreOffice é opcional. Com ele instalado, a ferramenta também lê editais e
 - **Edital:** abre com "O que fazer agora", em ordem de data. Depois vêm os itens com os preços já homologados, o que o edital diz, com trecho e página, e os documentos.
 - **Custos:** digite quanto a empresa paga por unidade e a sugestão muda na hora. Os valores ficam só naquele navegador; para a rotina diária usá-los, coloque-os na ficha.
 
+Na página de cada edital, marque **Vou disputar** ou **Não interessa**. O primeiro vai para o começo da lista; o segundo sai dela e fica em um filtro próprio, de onde pode voltar. As marcas e os custos digitados ficam no navegador daquele aparelho. O aviso do GitHub não conhece essas marcas.
+
 Os dias que faltam são recalculados quando o painel é aberto. Os editais, só quando ele é atualizado.
 
 ## Cadastrar um cliente

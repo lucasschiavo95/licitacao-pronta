@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>__TITULO__</title>
-<meta name="claude:search" content="Radar de licitações públicas para uma distribuidora: lista de editais abertos com sugestão de disputar, avaliar ou descartar. A pessoa ordena por prazo ou valor, digita os custos dos produtos, abre cada edital e vê o que fazer, os preços já homologados, as exigências e os documentos. Também chamado de painel ou monitor de licitações.">
+<meta name="claude:search" content="Radar de licitações públicas para uma distribuidora: lista de editais abertos com sugestão de disputar, avaliar ou descartar. A pessoa ordena por prazo ou valor, digita os custos dos produtos, marca os que vai disputar e os que não interessam, abre cada edital e vê o que fazer, os preços já homologados, as exigências e os documentos. Também chamado de painel ou monitor de licitações.">
 <meta name="description" content="Radar de licitações públicas para uma distribuidora. Lista os editais abertos que combinam com os produtos do cliente, com sugestão de disputar, avaliar ou descartar, preços homologados para comparação, exigências do edital com trecho e página, prazos e documentos.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap">
 <style>
@@ -14,7 +14,7 @@ header{background:var(--band);color:#fff}header p{color:#d9e0f0;margin:8px auto 
 h1,h2,h3{font-family:"Red Hat Display",Arial,sans-serif;line-height:1.12;margin:0;text-wrap:balance}
 h1{font-size:clamp(26px,4vw,38px);margin-inline:auto}h2{font-size:23px;margin:36px auto 10px}h3{font-size:18px;line-height:1.25}
 button,input,select{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-.ajuda{margin:-12px 0 12px}.ajuda p{margin:0 0 8px;max-width:75ch}.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.ajuda{margin:-12px auto 12px}.ajuda p{margin:0 0 8px;max-width:75ch}.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
 .fil{display:flex;flex-wrap:wrap;gap:8px}.bar button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink);font-weight:600}
 .bar button[aria-pressed=true]{background:var(--fill);color:var(--inv);border-color:var(--fill)}
 .bar input,.bar select,.custo input{min-height:44px;padding:8px 12px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink)}.bar input{flex:1 1 220px}.bar label{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:15px}
@@ -24,7 +24,7 @@ button,input,select{font:inherit}button{cursor:pointer}:focus-visible{outline:3p
 .e{display:grid;grid-template-columns:104px minmax(0,1fr) 170px;gap:6px 22px;width:100%;text-align:left;padding:18px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit}
 .e h3{text-decoration:underline 1px;text-decoration-color:var(--mut);text-underline-offset:4px}.e:hover h3{text-decoration-thickness:2px;text-decoration-color:currentColor}.e p{margin:4px 0 0;color:var(--mut);font-size:15px}.e .r{text-align:right;font-size:15px;color:var(--mut)}.e .r b{display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
 .tag{font-weight:600;font-size:15px}.Disputar{color:var(--ok)}.Avaliar{color:var(--blue)}.Descartar{color:var(--mut)}
-.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.back{display:inline-block;background:none;border:1px solid #7186b8;color:#fff;border-radius:6px;padding:9px 14px;min-height:44px;text-decoration:none}div.topo{margin-bottom:16px}.fimpag{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px}.fimpag button{min-height:44px;padding:9px 14px;border:1px solid var(--mut);border-radius:6px;background:none;color:var(--ink);text-align:left}.pulos{display:flex;flex-wrap:wrap;gap:4px 22px}.pulos button{min-height:44px}h2{scroll-margin-top:12px}.back.cheio{background:#fff;color:#0b1f4b;border-color:#fff;font-weight:600}h1:focus{outline:none}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.back{display:inline-block;background:none;border:1px solid #7186b8;color:#fff;border-radius:6px;padding:9px 14px;min-height:44px;text-decoration:none}div.topo{margin-bottom:16px}.fimpag{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px}.fimpag button{min-height:44px;padding:9px 14px;border:1px solid var(--mut);border-radius:6px;background:none;color:var(--ink);text-align:left}.pulos{display:flex;flex-wrap:wrap;gap:4px 22px}.pulos button{min-height:44px}h2{scroll-margin-top:12px}.back[aria-pressed=true]{background:#fff;color:#0b1f4b;border-color:#fff;font-weight:600}.back[aria-pressed=true]::before{content:"✓ "}.dito{min-height:24px}.dito .liga{color:#fff}.marca{font-size:14px;font-weight:600}.marca::before{content:"✓ "}.back.cheio{background:#fff;color:#0b1f4b;border-color:#fff;font-weight:600}h1:focus{outline:none}
 .k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}.k div{border-top:2px solid #5c73ab;padding-top:8px;font-size:14px;color:#d9e0f0}.k b{display:block;font:700 21px/1.2 "Red Hat Display",Arial,sans-serif;color:#fff}
 .it{padding:16px 0;border-top:1px solid var(--line)}.it .h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px}.it .v{text-align:right;font-variant-numeric:tabular-nums}.it .v b{font-size:18px}
 .it p{margin:4px 0;color:var(--mut);font-size:15px;overflow-wrap:anywhere}.it .m{color:var(--ink)}.it p.good{color:var(--ok)}.si{padding:12px 0 2px;margin-top:10px;border-top:1px dashed var(--line)}.si .v small{display:block;color:var(--mut);font-size:14px}.curto{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.dc small{display:block;color:var(--mut)}.dc td+td{text-align:right;padding-right:0}.res{display:block}.it .liga{display:inline}.it .corta{display:block;min-height:32px}.k+p{margin-top:18px}.sf{font-size:15px;color:var(--mut)}
@@ -66,10 +66,24 @@ const cap=s=>(s===s.toUpperCase()?s.toLowerCase().replace(/(^|[\s(\-/])([a-zà-�
 const onde=e=>{const n=cap(nome(e));return nrm(n).includes(nrm(e.municipio))?n:`${n}, ${e.municipio}`};
 const un1=(u,q)=>{u=(u||"").trim().toLowerCase();return q!==1&&/^(unidade|pacote|caixa|folha|rolo)$/.test(u)?u+"s":u};
 
-// Custos digitados aqui: ficam só neste aparelho e refazem a sugestão com as mesmas regras de analise.py
-const chave="radar-custos-"+D.cliente;let custos={};
-try{custos=JSON.parse(localStorage.getItem(chave)||"{}")||{}}catch{}
-const guarda=(p,v)=>{if(v==null)delete custos[p];else custos[p]=v;try{localStorage.setItem(chave,JSON.stringify(custos))}catch{}};
+// O que a pessoa digita e marca aqui fica neste aparelho. Dentro do claude.ai fica também na conta dela, e aí vale em todos os aparelhos
+const le=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}},poe=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+const K={custos:"radar-custos-"+D.cliente,marcas:"radar-marcas-"+D.cliente,envio:"radar-envio-"+D.cliente},serve={custos:v=>typeof v==="number"&&v>0,marcas:v=>v==="sim"||v==="nao"};
+const meu={custos:le(K.custos)||{},marcas:le(K.marcas)||{}},novo=!le(K.envio),envio=le(K.envio)||{},guarda=poe("radar-teste",1); // envio: o que ainda não chegou à conta. 1 vale mais que a conta; 0, só se a conta não tiver
+const {custos,marcas}=meu;if(novo){for(const c in meu)for(const k in meu[c])envio[c+"/"+k]=0;poe(K.envio,envio)}
+let conta_=null,naConta=false,adiado=false;const espera={},indo={};
+function muda(col,k,v){if(v==null)delete meu[col][k];else meu[col][k]=v;poe(K[col],meu[col]);envio[col+"/"+k]=1;poe(K.envio,envio);manda(col,k)}
+function manda(col,k){const id=col+"/"+k;if(!conta_)return;clearTimeout(espera[id]);espera[id]=setTimeout(async()=>{if(indo[id])return manda(col,k);indo[id]=1;const v=meu[col][k];
+try{const d=conta_.collection(col).doc(encodeURIComponent(k).replace(/[!'()*]/g,"_").replace(/%/g,"~").slice(0,190));await(v==null?d.delete():d.set({chave:k,valor:v,quando:new Date().toISOString()}));naConta=true;avisaOnde();if(meu[col][k]===v){delete envio[id];poe(K.envio,envio)}}catch{}indo[id]=0},700)} // se falhar, segue pendente e vai na próxima abertura
+function recebe(col,docs){const veio={};for(const x of docs){const d=x.data();if(typeof d?.chave==="string"&&serve[col](d.valor))veio[d.chave]=d.valor}if(docs.length){naConta=true;avisaOnde()}
+for(const id in envio)if(id.startsWith(col+"/")){const k=id.slice(col.length+1);if(!envio[id]&&k in veio){delete envio[id];continue}if(k in meu[col])veio[k]=meu[col][k];else delete veio[k];if(!espera[id])manda(col,k)}
+poe(K.envio,envio);const m=meu[col],igual=Object.keys(m).length===Object.keys(veio).length&&Object.keys(m).every(k=>m[k]===veio[k]);if(igual)return;
+for(const k in m)delete m[k];Object.assign(m,veio);poe(K[col],m);refaz()}
+const refaz=()=>{if(document.activeElement?.tagName==="INPUT"){adiado=true;return}adiado=false;const y=scrollY;mostra(rota(),0,1);scrollTo(0,y)}; // não mexe na tela enquanto a pessoa digita
+addEventListener("focusout",()=>setTimeout(()=>adiado&&refaz(),200));
+const onde_=()=>naConta?"Ficam salvos na sua conta e valem em todos os seus aparelhos.":guarda?"Ficam salvos só neste aparelho.":"Este navegador não guarda dados: eles somem ao fechar a página.";
+const avisaOnde=()=>document.querySelectorAll(".onde").forEach(x=>x.textContent=onde_());
+if(D.painel&&window.claude?.use)Promise.resolve(window.claude.use("db")).then(db=>{if(!db)return;conta_=db;for(const col of["custos","marcas"])db.collection(col).onSnapshot(s=>{if(!s.metadata.fromCache)recebe(col,s.docs)},()=>{conta_=null})}).catch(()=>{});
 const numero=t=>{t=t.replace(/[R$\s]/g,"");if(!t)return null;if(t.includes(","))t=t.replace(/\./g,"").replace(",",".");else if(/^[1-9]\d{0,2}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");const v=/^\d*\.?\d+$/.test(t)?+t:NaN;return v>0?v:NaN};
 const usaCusto=i=>D.painel&&i.teto!=null&&!i.motivo.startsWith("Reservado"); // sem teto ou reservado a ME/EPP, o custo não muda nada
 const custo=i=>D.painel?custos[i.produto]??i.custo:null,pc=v=>`${(v*100).toFixed(0)}%`;
@@ -92,9 +106,9 @@ return f("Descartar",new Set(is.map(i=>i.motivo)).size===1?is[0].motivo:"Nenhum 
 const R4=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:4});
 function campo(i,mudou){const q=el("input"),m=el("span",""),id="custo-"+nrm(i.produto).replace(/\W+/g,"-"),r=el("label","","Seu custo por unidade, em R$");
 q.id=id;r.htmlFor=id;q.inputMode="decimal";q.autocomplete="off";q.placeholder="0,00";const mostrado=()=>{const c=custo(i);return c==null?"":c.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:4,useGrouping:false})};q.value=mostrado();
-q.oninput=()=>{const v=numero(q.value),ruim=Number.isNaN(v);if(!ruim){guarda(i.produto,v);mudou()}q.setAttribute("aria-invalid",ruim);
+q.oninput=()=>{const v=numero(q.value),ruim=Number.isNaN(v);if(!ruim){muda("custos",i.produto,v);mudou()}q.setAttribute("aria-invalid",ruim);
 if(ruim)m.replaceChildren(el("span","bad","Digite só um número maior que zero, como 1,10."+(custo(i)==null?"":` Por enquanto vale ${R4(custo(i))}.`)));else ficha()};
-const ficha=()=>m.replaceChildren(...(i.custo!=null&&custos[i.produto]!=null&&custos[i.produto]!==i.custo?[el("span","sf",`Na ficha: ${R4(i.custo)}. `),botao("liga","Voltar ao da ficha",()=>{guarda(i.produto,null);q.value=mostrado();ficha();mudou()})]:[]));
+const ficha=()=>m.replaceChildren(...(i.custo!=null&&custos[i.produto]!=null&&custos[i.produto]!==i.custo?[el("span","sf",`Na ficha: ${R4(i.custo)}. `),botao("liga","Voltar ao da ficha",()=>{muda("custos",i.produto,null);q.value=mostrado();ficha();mudou()})]:[]));
 q.onchange=()=>{if(!q.value.trim())q.value=mostrado()};ficha(); // campo vazio com custo valendo confundiria
 return el("div","custo",r,q,m)}
 
@@ -107,48 +121,49 @@ function vai(v){const de=rota(),u="#"+encodeURIComponent(v);altura[de]=scrollY;m
 function troca(v){const u="#"+encodeURIComponent(v);marca("replaceState",{...history.state,v:u},u);mostra(v)}
 function volta(){if(history.state?.n)history.back();else{marca("replaceState",{v:""},location.pathname+location.search);mostra("",1)}}
 addEventListener("popstate",()=>mostra(rota(),1));
-function mostra(v,voltou){const e=D.editais.find(e=>e.id===v);if(!D.painel)abre(D.editais[0]);else if(e)abre(e);else if(v==="custos")telaCustos();else lista();scrollTo(0,voltou&&altura[v]||0);if(D.painel&&v)$("h").querySelector("h1").focus({preventScroll:true})}
+function mostra(v,voltou,quieto){const e=D.editais.find(e=>e.id===v);if(!D.painel)abre(D.editais[0]);else if(e)abre(e);else if(v==="custos")telaCustos();else lista();if(quieto)return;scrollTo(0,voltou&&altura[v]||0);if(D.painel&&v)$("h").querySelector("h1").focus({preventScroll:true})}
 const titulo=t=>{const h=el("h1","",t);h.tabIndex=-1;return h},rotulo=()=>history.state?.de==="custos"?"Voltar aos custos":"Voltar à lista",topo=()=>el("div","topo",botao("back",rotulo(),volta));
 
 const pend=e=>{const n=e.documentos.filter(d=>d.origem==="edital"&&d.situacao!=="ok"&&d.situacao!=="não informado").length;return n?` ${pl(n,"documento citado no edital falta ou vence antes da sessão","documentos citados no edital faltam ou vencem antes da sessão")}.`:""};
 const falhou=i=>{const a=i.antes;return a?`Este órgão já tentou comprar e o item ficou ${a.como} em ${br(a.data)}`+(a.teto?`, com teto de ${R(a.teto)} por unidade.`:".")+(a.alta>.005?` O teto subiu ${Math.round(a.alta*100)}%.`:a.alta<-.005?` O teto caiu ${Math.round(-a.alta*100)}%.`:a.alta!=null?" O teto é o mesmo.":""):null};
-const produtos=()=>{const m=new Map;for(const e of D.editais)if(!fim(e))for(const i of e.itens)if(usaCusto(i))m.set(i.produto,[...(m.get(i.produto)||[]),{e,i}]);return m};
+const produtos=()=>{const m=new Map;for(const e of D.editais)if(!fim(e)&&marcas[e.id]!=="nao")for(const i of e.itens)if(usaCusto(i))m.set(i.produto,[...(m.get(i.produto)||[]),{e,i}]);return m};
 
 const peso={Disputar:0,Avaliar:1,Descartar:2};
-const naTela=()=>D.editais.map(e=>({e,d:decide(e)})).filter(({e,d})=>(!filtro||d.decisao===filtro)&&(!busca||nrm([e.orgao,e.unidade,e.municipio,e.objeto,...e.itens.map(i=>i.produto)].join(" ")).includes(nrm(busca)))).sort((a,b)=>peso[a.d.decisao]-peso[b.d.decisao]||(ordem==="valor"?b.d.pot-a.d.pot:0)||(a.e.sessao<b.e.sessao?-1:1));
-function lista(){const es=D.editais.map(e=>({e,d:decide(e)})),g=d=>es.filter(x=>x.d.decisao===d).length,n=g("Disputar"),v=g("Avaliar"),idade=Math.round((dia(hoje)-dia(D.gerado))/864e5);
-const prox=es.filter(x=>x.d.decisao!=="Descartar").sort((a,b)=>a.e.sessao<b.e.sessao?-1:1)[0];
-$("h").replaceChildren(titulo(n?`${pl(n,"edital cabe","editais cabem")} no seu preço`:v?pl(v,"edital para avaliar","editais para avaliar"):D.editais.length?"Nenhum edital vale a disputa hoje":"Nenhum edital aberto combina hoje"),
-el("p","",prox?`O prazo mais próximo é ${dt(prox.e.sessao,1,1)}: ${onde(prox.e)}.`:null),
+const naTela=()=>D.editais.map(e=>({e,d:decide(e)})).filter(({e,d})=>(filtro==="nao"?marcas[e.id]==="nao":marcas[e.id]!=="nao"&&(!filtro||(filtro==="sim"?marcas[e.id]==="sim":d.decisao===filtro)))&&(!busca||nrm([e.orgao,e.unidade,e.municipio,e.objeto,...e.itens.map(i=>i.produto)].join(" ")).includes(nrm(busca)))).sort((a,b)=>(marcas[b.e.id]==="sim")-(marcas[a.e.id]==="sim")||peso[a.d.decisao]-peso[b.d.decisao]||(ordem==="valor"?b.d.pot-a.d.pot:0)||(a.e.sessao<b.e.sessao?-1:1));
+function lista(){const es=D.editais.filter(e=>marcas[e.id]!=="nao").map(e=>({e,d:decide(e)})),nao=D.editais.length-es.length,vou=es.filter(x=>marcas[x.e.id]==="sim"),vivos=vou.filter(x=>!fim(x.e)),g=d=>es.filter(x=>x.d.decisao===d).length,n=g("Disputar"),v=g("Avaliar"),idade=Math.round((dia(hoje)-dia(D.gerado))/864e5);
+const prox=(vivos.length?vivos:es.filter(x=>x.d.decisao!=="Descartar")).sort((a,b)=>a.e.sessao<b.e.sessao?-1:1)[0];
+$("h").replaceChildren(titulo(n?`${pl(n,"edital cabe","editais cabem")} no seu preço`:v?pl(v,"edital para avaliar","editais para avaliar"):es.length?"Nenhum edital vale a disputa hoje":nao?"Nenhum edital na sua lista":"Nenhum edital aberto combina hoje"),
+el("p","",prox?`${vivos.length?`Você marcou ${N(vivos.length)} para disputar. `:""}O prazo mais próximo é ${dt(prox.e.sessao,1,1)}: ${onde(prox.e)}.`:null),
 el("p","",`${D.cliente}. ${D.totais?.abertos?`Cruzei os produtos com ${N(D.totais.abertos)} licitações abertas e ${pl(D.totais.precos,"preço homologado","preços homologados")}. `:""}Atualizado em ${dt(D.gerado,1)} (${D.fuso}).`));
 if(idade>=2)$("h").append(el("p","",`Estes dados têm ${idade} dias. Atualize antes de decidir: editais mudam e novos aparecem.`));
 if(D.aviso)$("h").append(el("p","",D.aviso+" Editais, prazos e preços homologados são reais."));
 const ps=produtos(),sem=[...ps.values()].filter(v=>custo(v[0].i)==null).length;
 if(ps.size)$("h").append(el("div","acoes",botao("back"+(sem?" cheio":""),sem?`Informar custos (${sem===1?"falta 1":`faltam ${sem}`})`:"Ver ou mudar custos",()=>vai("custos"))));
-const box=el("div",""),b=el("div","bar"),fil=el("div","fil"),ops=["Disputar","Avaliar","Descartar"].filter(g);if(filtro&&!ops.includes(filtro))filtro=null;
-if(ops.length>1)for(const f of[null,...ops])fil.append((x=>(x.setAttribute("aria-pressed",filtro===f),x))(botao("",f?`${f} (${g(f)})`:`Todos (${es.length})`,()=>{filtro=f;lista()})));
-if(ops.length>1)b.append(fil);if(es.length>1){const q=el("input");q.type="search";q.id="busca";q.placeholder="Buscar cidade, órgão ou produto";q.setAttribute("aria-label","Buscar");q.value=busca;q.oninput=()=>{busca=q.value;pinta()};
+const box=el("div",""),b=el("div","bar"),fil=el("div","fil"),ops=["Disputar","Avaliar","Descartar"].filter(g),qtd={sim:vou.length,nao},extra=["sim","nao"].filter(f=>qtd[f]);if(filtro&&!ops.includes(filtro)&&!extra.includes(filtro))filtro=null;
+if(ops.length>1||extra.length)for(const f of[null,...ops,...extra])fil.append((x=>(x.setAttribute("aria-pressed",filtro===f),x))(botao("",f?`${{sim:"Vou disputar",nao:"Não interessa"}[f]||f} (${qtd[f]??g(f)})`:`Todos (${es.length})`,()=>{filtro=f;lista()})));
+if(fil.childNodes.length)b.append(fil);if(D.editais.length>1){const q=el("input");q.type="search";q.id="busca";q.placeholder="Buscar cidade, órgão ou produto";q.setAttribute("aria-label","Buscar");q.value=busca;q.oninput=()=>{busca=q.value;pinta()};
 const o=el("select","",...[["prazo","Sugestão e prazo"],["valor","Sugestão e valor"]].map(([v,t])=>{const x=el("option","",t);x.value=v;return x}));o.id="ordem";o.value=ordem;o.onchange=()=>{ordem=o.value;pinta()};b.append(q,el("label","","Ordem",o))}
 function pinta(){const vs=naTela();
-box.replaceChildren(...vs.map(({e,d})=>botao("e","",()=>vai(e.id))).map((c,k)=>{const{e,d}=vs[k],u=uteis(e);c.append(el("div",`tag ${d.decisao}`,d.decisao),
+box.replaceChildren(...vs.map(({e,d})=>botao("e","",()=>vai(e.id))).map((c,k)=>{const{e,d}=vs[k],u=uteis(e);c.append(el("div","",el("div",`tag ${d.decisao}`,d.decisao),marcas[e.id]==="sim"?el("div","marca","Vou disputar"):null),
 el("div","",el("h3","",onde(e)),el("p","",[...new Set(e.itens.map(i=>i.produto))].join(", ")),el("p","",d.motivo+pend(e)+(e.itens.some(i=>i.antes)?` ${pl(e.itens.filter(i=>i.antes).length,"item não teve","itens não tiveram")} vencedor na tentativa anterior.`:""))),
 el("div","r",el("b","",dt(e.sessao,1,1)),el("div",u<3?"bad":"",falta(e)),d.pot&&!fim(e)?el("div","",`até ${R(d.pot)}`):null));return c}));
-if(!vs.length)box.append(el("p","vazio",es.length?"Nenhum edital com esse filtro.":"Nenhum edital aberto pede os produtos cadastrados. Se isso continuar por alguns dias, confira as palavras de cada produto no cadastro."))}
+if(!vs.length)box.append(el("p","vazio",es.length||filtro?"Nenhum edital com esse filtro.":nao?"Você marcou todos como \"Não interessa\". Toque nesse filtro para revê-los.":"Nenhum edital aberto pede os produtos cadastrados. Se isso continuar por alguns dias, confira as palavras de cada produto no cadastro."))}
 $("m").replaceChildren(ajuda(),b,box);pinta();rodape()}
 
 function ajuda(){const t=(a,b)=>el("p","",el("b","",a+": "),b);return el("details","ajuda",el("summary","","Como ler este painel"),
 t("Disputar","ao menos um item tem teto que paga o seu custo e a margem mínima, e ainda há 3 dias úteis ou mais."),
 t("Avaliar","falta alguma informação para decidir, como o custo, ou o prazo está curto."),
 t("Descartar",`nenhum item deixa a margem mínima${D.margem!=null?` de ${pc(D.margem)}`:""}, ou não há tempo.`),
+t("Vou disputar e Não interessa","suas marcas, feitas na página de cada edital. O que não interessa sai da lista e fica só nesse filtro."),
 t("Até R$","quanto o órgão pagaria, no máximo, pelos itens que combinam e ainda podem valer a pena."),
 t("Teto","o maior preço que o órgão aceita pagar por unidade."),
 t("Preço homologado","quanto venceu em uma licitação parecida que já terminou."),
 t("Sessão","dia e hora em que a disputa começa. A proposta precisa estar no sistema antes disso."))}
 
 function telaCustos(){const ps=[...produtos()].sort((a,b)=>(custo(a[1][0].i)!=null)-(custo(b[1][0].i)!=null)||a[0].localeCompare(b[0],"pt-BR",{numeric:true})),h=$("h"),res=el("p","");
-const resumo=()=>{const c={};for(const e of D.editais){const d=decide(e).decisao;c[d]=(c[d]||0)+1}res.textContent="Com estes custos: "+["Disputar","Avaliar","Descartar"].filter(d=>c[d]).map(d=>`${d.toLowerCase()} ${c[d]}`).join(", ")+"."};
+const resumo=()=>{const c={};for(const e of D.editais)if(marcas[e.id]!=="nao"){const d=decide(e).decisao;c[d]=(c[d]||0)+1}res.textContent="Com estes custos: "+["Disputar","Avaliar","Descartar"].filter(d=>c[d]).map(d=>`${d.toLowerCase()} ${c[d]}`).join(", ")+"."};
 h.replaceChildren(topo(),titulo("Seus custos"),el("p","","Digite quanto você paga por uma unidade de cada produto. A sugestão dos editais muda na hora."),res);resumo();
-$("m").replaceChildren(el("p","dica","Os valores ficam só neste aparelho. Para valerem na atualização de todo dia, inclua os custos na ficha da empresa."),
+$("m").replaceChildren(el("p","dica",el("span","onde",onde_())," Para valerem na atualização de todo dia, inclua os custos na ficha da empresa."),
 ...ps.map(([p,v])=>{const i=v[0].i,r=el("div",""),tetos=v.map(x=>x.i.teto),pinta=()=>{const g=new Map;for(const{e,i}of v){const x=conta(i),k=e.id+(x.situacao==="cabe"?"":x.motivo);g.set(k,[...(g.get(k)||[]),{e,x}])}
 r.replaceChildren(...[...g.values()].map(l=>{const{e,x}=l[0],ms=l.map(y=>y.x.margem).sort((a,b)=>a-b),faixa=x.situacao==="cabe"&&pc(ms[0])!==pc(ms.at(-1));
 return el("p","",botao("liga",`${cap(nome(e))}, ${dt(e.sessao,0,1)}`,()=>vai(e.id)),l.length>1?` (${l.length} itens)`:"",custo(i)==null?null:el("span","res"+(x.situacao==="cabe"?" good":""),faixa?`Sobram de ${pc(ms[0])} a ${pc(ms.at(-1))} entre o custo e o teto.`:x.motivo))}));resumo()};
@@ -192,8 +207,13 @@ const ROTINA=["federal","estadual","municipal","fgts","trabalhista","sicaf","bal
 const maiu=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function trecho(x){const p=x.provas[0],d=el("details","x",el("summary","",el("b","",x.titulo),el("span","",x.estado==="não localizado"?"Não localizado":x.estado==="não exige"?"Não exige":x.estado==="depende"?"Depende":x.id==="inexequivel"&&x.valor?`Abaixo de ${x.valor}`:x.valor&&x.id!=="laudos"?maiu(x.valor):"Citado")),
 el("div","",x.id==="laudos"&&x.valor?el("div","",x.valor):null,p?el("q","",p.trecho):el("span","","Procure no edital antes de concluir que não é exigido."),p?el("small","",`${p.arquivo}${p.pagina?`, página ${p.pagina}`:""}${p.item?`, item ${p.item}`:""}`):null));d.open=!D.painel;return d}
+function marcador(e){const dito=el("p","dito"),bs=[["sim","Vou disputar"],["nao","Não interessa"]].map(([v,t])=>{const b=botao("back",t,()=>{muda("marcas",e.id,marcas[e.id]===v?null:v);pinta(1)});b.dataset.v=v;return b}),k=seguinte(e);dito.setAttribute("role","status");
+function pinta(agora){const m=marcas[e.id];for(const b of bs)b.setAttribute("aria-pressed",m===b.dataset.v);
+dito.replaceChildren(...(!m?[agora?"Marca retirada.":"Marque o que você decidiu."]:[m==="sim"?"Fica no começo da lista. ":"Fora da lista. Para rever, use o filtro \"Não interessa\". ",m==="nao"&&k?botao("liga","Ver o próximo edital",()=>troca(k.id)):""]).filter(Boolean))}
+pinta();return el("div","",el("div","acoes",...bs),dito)}
+const seguinte=e=>{const vs=naTela(),k=vs.findIndex(x=>x.e===e);return k<0?null:vs[k+1]?.e};
 function abre(e){legenda=0;const h=[],sug=el("p","");if(D.painel)h.push(topo());
-h.push(titulo(onde(e)));if(D.painel)h.push(sug);
+h.push(titulo(onde(e)));if(D.painel)h.push(sug,marcador(e));
 const pot=el("b","",maiu(R(e.potencial||null))),lp=el("div",""),muda=()=>{const d=decide(e);if(D.painel){sug.replaceChildren(el("b","",`Sugestão: ${d.decisao.toLowerCase()}. `),d.motivo+pend(e));pot.textContent=maiu(R(d.pot||null))}lp.replaceChildren(passos(e))};muda();
 const env=e.exigencias.find(x=>x.id==="envio");
 h.push(el("div","k",el("div","",el("b","",dt(e.sessao,1,1)),`fim do prazo de propostas, ${falta(e).toLowerCase()}`),el("div","",el("b","",dt(e.perguntas,0,1)),e.perguntas>=hoje?"último dia para perguntas e impugnação":"prazo de perguntas encerrado"),el("div","",pot,"valor máximo dos itens que combinam"),el("div","",el("b","",maiu(env?.valor||"Conferir")),"para enviar documentos após a convocação")),
@@ -211,7 +231,7 @@ if(nao.length)m.push(el("div","note",el("b","","Não localizei no texto: "),nao.
 m.push(h2("s-docs","Documentos na data da sessão"));if(semInfo)m.push(el("p","dica","A empresa ainda não informou os documentos. Confira se você tem cada um e se estará válido na sessão."));
 m.push(el("table","dc",tb));
 if(e.avisos.length)m.push(el("div","note",el("b","","Arquivos para abrir à mão"),el("ul","",...e.avisos.map(a=>el("li","",a)))));
-if(D.painel){const vs=naTela(),k=vs.findIndex(x=>x.e===e),prox=k<0?null:vs[k+1]?.e;m.push(el("div","fimpag",botao("",rotulo(),volta),prox?botao("",`Próximo: ${onde(prox)}, ${dt(prox.sessao,0,1)}`,()=>troca(prox.id)):null))}
+if(D.painel){const prox=seguinte(e);m.push(el("div","fimpag",botao("",rotulo(),volta),prox?botao("",`Próximo: ${onde(prox)}, ${dt(prox.sessao,0,1)}`,()=>troca(prox.id)):null))}
 $("m").replaceChildren(...m);for(const p of document.querySelectorAll(".curto"))if(p.scrollHeight<=p.clientHeight+2)p.nextSibling.remove();rodape()}
 function rodape(){$("f").replaceChildren(el("p","","Dados públicos do PNCP. Os trechos foram localizados automaticamente e não substituem a leitura do edital. Editais mudam: confira a versão vigente. A decisão e o envio da proposta são da empresa."))}
 addEventListener("beforeprint",()=>document.querySelectorAll("details.x").forEach(d=>d.open=true));
