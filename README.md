@@ -29,10 +29,11 @@ O LibreOffice é opcional. Com ele instalado, a ferramenta também lê editais e
 ## O painel
 
 - **Lista:** um cartão por edital, separados por semana, com a data da sessão, a sugestão e o motivo. Se faltar algum custo, o painel começa por ele.
-- **Edital:** quatro abas. **Passos** diz o que fazer, em ordem de data. **Preço** compara o teto, o mercado e o seu custo. **Exigências** traz o que o edital pede, com trecho e página. **Documentos** é uma lista para ir marcando o que já está pronto.
-- **Custos:** digite quanto a empresa paga por unidade e a sugestão muda na hora. Para a rotina diária usar esses valores, coloque-os na ficha.
+- **Edital:** quatro abas. **Passos** diz o que fazer, em ordem de data, e guarda suas anotações. **Preço** compara o teto, o mercado, o seu custo e o menor lance que ainda deixa a margem mínima, antes de impostos e frete. **Exigências** traz o que o edital pede, com trecho e página. **Documentos** mostra o que está pronto para aquela sessão. Dali também dá para pôr a sessão na agenda do Google e copiar um resumo, que não leva custo nem margem.
+- **Custos:** digite quanto a empresa paga por unidade, ou o preço da caixa e quantas unidades vêm nela. A sugestão muda na hora.
+- **Documentos:** marque uma vez o que a empresa já tem e até quando vale. O painel avisa, em cada edital, o que vence antes da sessão.
 
-Em cada edital, marque **Vou disputar** ou **Não interessa**. O primeiro vai para o começo da lista; o segundo sai dela e fica em um filtro próprio, de onde pode voltar. As marcas, os documentos marcados e os custos digitados ficam no navegador daquele aparelho. O aviso do GitHub não conhece essas marcas.
+Em cada edital, marque **Vou disputar** ou **Não interessa**. O primeiro vai para o começo da lista; o segundo sai dela e fica em um filtro próprio, de onde pode voltar. Tudo o que você digita ou marca fica no navegador daquele aparelho. A rotina diária e o aviso do GitHub não veem esses dados: para eles, ponha custos e documentos na ficha.
 
 Os dias que faltam são recalculados quando o painel é aberto. Os editais, só quando ele é atualizado.
 
