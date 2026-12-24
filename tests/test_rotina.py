@@ -36,7 +36,7 @@ def test_mudanca_de_data_e_de_edital():
     c, _ = montar([item()], cl)
     passo(c, cl)
     banco.salvar_compra(c, compra(encerra="2027-01-08T09:00:00", dataAtualizacaoGlobal="v2"))
-    assert "05/01 às 10h para 08/01 às 09h" in passo(c, cl)["mudaram"][0][1]
+    assert "05/01 às 10h para 08/01 às 9h" in passo(c, cl)["mudaram"][0][1]
     banco.salvar_compra(c, compra(encerra="2027-01-08T09:00:00", dataAtualizacaoGlobal="v3"))
     assert "atualização" in passo(c, cl)["mudaram"][0][1]
 
@@ -323,3 +323,10 @@ def test_painel_refaz_a_sugestao_com_os_custos_digitados(tmp_path):
     folha = saida.pacote(perfil(True), es[0], pasta=tmp_path)[0]
     r = subprocess.run(["node", str(Path(__file__).with_name("painel.js")), str(html), str(g), str(folha)], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_aviso_diz_orgao_cidade_e_dia_da_semana():
+    e = dict(orgao="MUNICIPIO DE NOVA FRIBURGO", unidade="FUNDO MUNICIPAL DE SAUDE", municipio="Nova Friburgo", itens=[dict(produto="Lençol")],
+             documentos=[], decisao="Disputar", motivo="Cabe.", sessao="2027-01-04T09:30:00", link="https://x", id="1-1-000001/2026")
+    assert "Disputar: [Municipio de Nova Friburgo, seg., 04/01 às 9h30](https://x)" in rotina._linha(e)
+    assert "[HOSPITAL X, Niterói, seg." in rotina._linha(dict(e, unidade="HOSPITAL X", municipio="Niterói")).replace("Hospital", "HOSPITAL")

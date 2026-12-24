@@ -120,7 +120,7 @@ if(ps.size)$("h").append(el("div","acoes",botao("back"+(sem?" cheio":""),sem?`In
 const box=el("div",""),b=el("div","bar"),ops=["Disputar","Avaliar","Descartar"].filter(g);if(filtro&&!ops.includes(filtro))filtro=null;
 if(ops.length>1)for(const f of[null,...ops])b.append((x=>(x.setAttribute("aria-pressed",filtro===f),x))(botao("",f?`${f} (${g(f)})`:`Todos (${es.length})`,()=>{filtro=f;lista()})));
 if(es.length>1){const q=el("input");q.type="search";q.id="busca";q.placeholder="Buscar cidade, órgão ou produto";q.setAttribute("aria-label","Buscar");q.value=busca;q.oninput=()=>{busca=q.value;pinta()};
-const o=el("select","",...[["prazo","Prazo mais próximo"],["valor","Maior valor"]].map(([v,t])=>{const x=el("option","",t);x.value=v;return x}));o.id="ordem";o.value=ordem;o.onchange=()=>{ordem=o.value;pinta()};b.append(q,el("label","","Ordem",o))}
+const o=el("select","",...[["prazo","Sugestão e prazo"],["valor","Sugestão e valor"]].map(([v,t])=>{const x=el("option","",t);x.value=v;return x}));o.id="ordem";o.value=ordem;o.onchange=()=>{ordem=o.value;pinta()};b.append(q,el("label","","Ordem",o))}
 const peso={Disputar:0,Avaliar:1,Descartar:2};
 function pinta(){const vs=es.filter(({e,d})=>(!filtro||d.decisao===filtro)&&(!busca||nrm([e.orgao,e.unidade,e.municipio,e.objeto,...e.itens.map(i=>i.produto)].join(" ")).includes(nrm(busca)))).sort((a,b)=>peso[a.d.decisao]-peso[b.d.decisao]||(ordem==="valor"?b.d.pot-a.d.pot:0)||(a.e.sessao<b.e.sessao?-1:1));
 box.replaceChildren(...vs.map(({e,d})=>botao("e","",()=>vai(e.id))).map((c,k)=>{const{e,d}=vs[k],u=uteis(e);c.append(el("div",`tag ${d.decisao}`,d.decisao),

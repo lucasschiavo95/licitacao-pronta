@@ -3,6 +3,7 @@ import re
 from datetime import date, datetime, timedelta
 
 from . import analise, prazos
+from .texto import normalizar
 
 ESQUEMA = """
 create table if not exists vistos(cliente text, compra text, encerra text, versao text, decisao text,
@@ -20,7 +21,14 @@ def _limpo(s, n=160):
 
 def _quando(iso):
     d = datetime.fromisoformat(iso)
-    return f"{d:%d/%m} às {d:%Hh%M}".replace("h00", "h")
+    return f"{d:%d/%m} às {d.hour}h{d:%M}".removesuffix("00")
+
+
+def _onde(e):
+    """Órgão e cidade: dois editais podem ser da mesma cidade."""
+    n = e["orgao"] if not e["unidade"] or re.match(r"(?i)prefeitura|munic|fundo|estado|governo", e["unidade"]) else e["unidade"]
+    n = re.sub(r"\b(De|Da|Do|Das|Dos|E|Em)\b", lambda m: m[0].lower(), n.title()) if n.isupper() else n
+    return n if normalizar(e["municipio"]) in normalizar(n) else f"{n}, {e['municipio']}"
 
 
 def comparar(c, cliente, editais, hoje):
@@ -84,10 +92,10 @@ def confirmar(c, cliente, editais, m, hoje):
 
 
 def _linha(e, extra=None):
-    local = e["municipio"]
+    dia = "seg. ter. qua. qui. sex. sáb. dom.".split()[datetime.fromisoformat(e["sessao"]).weekday()]
     prod = ", ".join(dict.fromkeys(i["produto"] for i in e["itens"]))
     faltam = sum(d["origem"] == "edital" and d["situacao"] in ("falta", "vence antes") for d in e["documentos"])
-    partes = [f"- **{e['decisao']}: [{_limpo(local)}, {_quando(e['sessao'])}]({e['link']})**",
+    partes = [f"- **{e['decisao']}: [{_limpo(_onde(e))}, {dia}, {_quando(e['sessao'])}]({e['link']})**",
               f"  {_limpo(prod)}. {_limpo(extra[0].upper() + extra[1:] if extra else e['motivo'], 260)}"
               + ("" if (extra or e["motivo"]).endswith(".") else ".")]
     if faltam and not extra:
