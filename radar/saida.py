@@ -96,7 +96,7 @@ def planilha(cl, e, destino):
     w = wb.active
     w.title = "Lance"
     F = lambda **k: Font(name="Arial", size=k.pop("size", 10), **k)
-    entrada, topo = PatternFill("solid", fgColor="FFF7CC"), PatternFill("solid", fgColor="0B1F4B")
+    entrada, topo = PatternFill("solid", fgColor="FFF7CC"), PatternFill("solid", fgColor="0B6660")
     fio = Border(bottom=Side(style="thin", color="D5DAE5"))
     w["A1"], w["A1"].font = f"Cálculo de lance: {e['unidade'] or e['orgao']}", F(size=14, bold=True)
     s = datetime.fromisoformat(e["sessao"])
