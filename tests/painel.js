@@ -51,6 +51,13 @@ async function marcas(b, erros) {
   const caixa = s.locator("#" + await s.locator(".docs input[type=checkbox]:not(:checked)").first().getAttribute("id")), txt = () => s.locator("#aba-docs").innerText(), antes = await txt();
   await caixa.check(); quer(await txt() !== antes, "a contagem de documentos não mudou");
   await s.reload(); await s.locator("#aba-docs").click(); quer(await caixa.isChecked(), "o documento marcado se perdeu"); await volta(s);
+  // Passos: marcar como feito vale depois de recarregar, aparece na lista de quem vai disputar, e só um botão chama atenção
+  await abreEdital(s, 0); const cheios = () => s.locator("main .bt.cheio:visible").count(); quer(await cheios() <= 1, "mais de um botão em destaque no edital");
+  await s.getByRole("button", { name: /^Já li/ }).click(); quer(await s.locator(".linha .feito", { hasText: "Leia o edital" }).count() === 1, "o passo não ficou como feito");
+  await s.reload(); quer(await s.locator(".linha .feito", { hasText: "Leia o edital" }).count() === 1, "o passo feito se perdeu ao recarregar");
+  if (await s.locator(".pe [data-v=sim]").getAttribute("aria-pressed") !== "true") await marca(s, "Vou disputar"); quer(await cheios() <= 1, "mais de um botão em destaque depois de escolher"); await volta(s);
+  const agora = await s.locator(".e.sim .det").innerText(); quer(/^Agora: /.test(agora) && !/leia o edital/.test(agora), "a lista não diz o próximo passo");
+  await abreEdital(s, 0); await marca(s, "Vou disputar"); await s.getByRole("button", { name: /^Desfazer: Leia/ }).click(); quer(await s.getByRole("button", { name: /^Já li/ }).count() === 1, "não desfez o passo"); await volta(s);
   // Documento da empresa: informado uma vez, vale em todos; o que vence antes da sessão é avisado
   await s.getByRole("button", { name: /^Documentos/ }).click();
   const fed = s.locator("li", { has: s.locator("#doc-cnd_federal") }), sessoes = await s.evaluate(() => JSON.parse(document.getElementById("d").textContent).editais.map(e => e.sessao.slice(0, 10)).sort());
