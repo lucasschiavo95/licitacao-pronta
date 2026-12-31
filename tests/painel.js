@@ -35,7 +35,9 @@ async function marcas(b, erros) {
   await abreEdital(s, 1); await marca(s, "Vou disputar"); await volta(s);
   quer(await s.locator(".e").first().getAttribute("data-id") === qual && await s.locator(".e.sim").count() === 1, "o marcado não foi para o começo");
   await abreEdital(s, 1); const de = await s.url(); await marca(s, "Não interessa");
-  quer(s.url() !== de, "recusar não levou ao próximo"); await volta(s);
+  quer(s.url() !== de, "recusar não levou ao próximo"); quer(n < 3 || /saiu da lista\. Este é o próximo/.test(await s.locator(".toast").innerText()), "recusar não avisa que mudou de edital");
+  if (n > 2) { await s.getByRole("button", { name: "Desfazer" }).click(); quer(s.url() === de, "Desfazer não voltou ao edital recusado"); await marca(s, "Não interessa"); }
+  if (await s.locator("header .volta").count()) await volta(s);
   quer(await cartoes(s) === n - 1, "o recusado continua na lista");
   await s.reload();
   quer(await cartoes(s) === n - 1, "a marca se perdeu ao recarregar");
@@ -43,9 +45,10 @@ async function marcas(b, erros) {
   quer(await cartoes(s) === 1, "o filtro Não interessa não mostra o recusado");
   await s.getByRole("button", { name: "Voltar para a lista" }).click();
   quer(await cartoes(s) === n && !await s.locator(".fil").getByRole("button", { name: /Não interessa/ }).count(), "desmarcar não trouxe de volta");
-  await abreEdital(s, n - 1); await marca(s, "Não interessa");
+  await abreEdital(s, n - 1); await marca(s, "Não interessa"); await s.locator(".toast", { hasText: "Saiu da lista" }).waitFor();
+  quer(await cartoes(s) === n - 1, "recusar o último não voltou para a lista");
   await s.getByRole("button", { name: "Desfazer" }).click();
-  await volta(s); quer(await cartoes(s) === n, "Desfazer não trouxe de volta");
+  quer(await cartoes(s) === n, "Desfazer não trouxe de volta");
   // Documentos: marcar vale depois de recarregar
   await abreEdital(s, 0); await s.locator("#aba-docs").click();
   const caixa = s.locator("#" + await s.locator(".docs input[type=checkbox]:not(:checked)").first().getAttribute("id")), txt = () => s.locator("#aba-docs").innerText(), antes = await txt();
