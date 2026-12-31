@@ -22,6 +22,15 @@ def feriados(ano):
     return frozenset([date(ano, m, d) for m, d in FIXOS] + [_pascoa(ano) - timedelta(days=2)])
 
 
+
+def locais(uf, municipio, ano):
+    """Feriados do estado e da cidade do órgão. Por enquanto, só os do Rio de Janeiro."""
+    if uf != "RJ":
+        return frozenset()
+    capital = [date(ano, 1, 20)] if municipio == "Rio de Janeiro" else []
+    return frozenset([_pascoa(ano) - timedelta(days=47), date(ano, 4, 23), *capital])  # terça de Carnaval e São Jorge; São Sebastião
+
+
 def util(d, extras=()):
     return d.weekday() < 5 and d not in feriados(d.year) and d not in extras
 

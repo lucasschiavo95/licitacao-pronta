@@ -211,6 +211,22 @@ def test_tentativa_anterior_que_fracassou():
     assert a["como"] == "fracassado" and a["data"] == "2026-07-28" and a["alta"] == pytest.approx(1.0) and a["link"].endswith("/5")
 
 
+
+def test_tentativa_de_outra_unidade_do_mesmo_cnpj_nao_conta():
+    c, _ = montar([item(v=3.16)])  # no Ministério da Saúde, vários hospitais usam o mesmo CNPJ
+    banco.salvar_compra(c, compra("1-1-000005/2026", "2026-07-28T10:00:00"))
+    banco.salvar_itens(c, "1-1-000005/2026", [item(1, "Lençol TNT 2,20 x 1,10", 1.58, situacaoCompraItem=5)], "v1")
+    c.execute("update compras set unidade='OUTRO HOSPITAL' where id='1-1-000005/2026'")
+    assert analise.analisar(c, perfil(), AGORA)[0]["itens"][0]["antes"] is None
+
+
+def test_feriado_da_cidade_encurta_o_prazo_de_perguntas():
+    s = date(2027, 1, 21)  # 20/01 é feriado só na capital
+    assert prazos.limite_perguntas(s, prazos.locais("RJ", "Rio de Janeiro", 2027)) == date(2027, 1, 15)
+    assert prazos.limite_perguntas(s, prazos.locais("RJ", "Macaé", 2027)) == date(2027, 1, 18)
+    assert date(2027, 2, 9) in prazos.locais("RJ", "Macaé", 2027) and not prazos.locais("SP", "São Paulo", 2027)
+
+
 def test_resultado_cancelado_nao_vira_preco():
     c = banco.abrir(":memory:")
     banco.salvar_resultados(c, "a", 1, [dict(sequencialResultado=1, valorUnitarioHomologado=1, dataCancelamento="2026-01-01")])

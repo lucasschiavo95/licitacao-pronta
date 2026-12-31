@@ -84,7 +84,7 @@ const dia=s=>new Date(s.slice(0,10)+"T12:00:00Z"),iso=d=>d.toISOString().slice(0
 const br=s=>s.slice(0,10).split("-").reverse().join("/");
 const hora=s=>s.slice(11,16).replace(/^0/,"").replace(":00","h").replace(":","h");
 const dt=(s,h,semana)=>(semana?["dom.","seg.","ter.","qua.","qui.","sex.","sáb."][dia(s).getUTCDay()]+", ":"")+br(s).slice(0,5)+(h&&s.length>10?`, ${hora(s)}`:"");
-const uteis=e=>{let n=0;for(let d=mais(hoje,1);d<e.sessao.slice(0,10);d=mais(d,1)){const w=dia(d).getUTCDay();n+=w>0&&w<6&&!D.feriados.includes(d)}return n};
+const uteis=e=>{let n=0;for(let d=mais(hoje,1);d<e.sessao.slice(0,10);d=mais(d,1)){const w=dia(d).getUTCDay();n+=w>0&&w<6&&!D.feriados.includes(d)&&!e.feriados?.includes(d)}return n};
 const fim=e=>e.sessao.slice(0,16)<=agora;
 const ate=s=>{const n=Math.round((dia(s)-dia(hoje))/864e5);return n===0?"até hoje":n===1?"até amanhã":"até "+dt(s,0,1)};
 const falta=e=>{if(fim(e))return"Encerrado";const n=uteis(e);return e.sessao.slice(0,10)===hoje?"É hoje":n?`${n===1?"falta":"faltam"} ${pl(n,"dia útil","dias úteis")}`:"sem dia útil livre antes"};

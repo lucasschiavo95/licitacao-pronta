@@ -59,22 +59,23 @@ def _item(x, cliente, base, compra):
 
 
 def _tentativas(c, cliente):
-    """Itens que o mesmo órgão tentou comprar e não conseguiu: {(cnpj, produto): [tentativa]}."""
+    """Itens que o mesmo órgão tentou comprar e não conseguiu: {(cnpj, unidade, produto): [tentativa]}.
+    A unidade conta porque, no Ministério da Saúde, vários hospitais usam o mesmo CNPJ."""
     saida = {}
-    for x in c.execute("""select i.descricao, i.unidade, i.unitario, i.situacao, c.id, c.cnpj, c.ano, c.seq,
+    for x in c.execute("""select i.descricao, i.unidade, i.unitario, i.situacao, c.id, c.unidade setor, c.cnpj, c.ano, c.seq,
             coalesce(c.encerra, c.publicada) data from itens i join compras c on c.id=i.compra where i.situacao in (4,5)"""):
         p = cliente.produto_de(normalizar(x["descricao"]))
         if p:
             n = por_embalagem(x["unidade"], x["descricao"])
-            saida.setdefault((x["cnpj"], p.nome), []).append(dict(
+            saida.setdefault((x["cnpj"], normalizar(x["setor"] or ""), p.nome), []).append(dict(
                 compra=x["id"], data=(x["data"] or "")[:10], como="deserto" if x["situacao"] == 4 else "fracassado",
                 teto=x["unitario"] / n if n and x["unitario"] else None, link=link(x), medidas=medidas(x["descricao"])))
     return saida
 
 
-def _antes(tentativas, cnpj, item, x):
+def _antes(tentativas, item, x):
     """A tentativa mais recente anterior a este edital, do mesmo produto e sem medida incompatível."""
-    v = [t for t in tentativas.get((cnpj, item["produto"]), []) if t["compra"] != x["id"] and t["data"] < x["encerra"][:10]
+    v = [t for t in tentativas.get((x["cnpj"], normalizar(x["unidade"] or ""), item["produto"]), []) if t["compra"] != x["id"] and t["data"] < x["encerra"][:10]
          and medida_compativel(medidas(item["descricao"]), t["medidas"]) is not False]
     if not v:
         return None
@@ -115,19 +116,21 @@ def analisar(c, cliente, agora=None):
         if not itens:
             continue
         for i in itens:
-            i["antes"] = _antes(tentativas, x["cnpj"], i, x)
+            i["antes"] = _antes(tentativas, i, x)
         sessao = datetime.fromisoformat(x["encerra"])
-        uteis = prazos.uteis_entre(hoje, sessao.date())
+        locais = prazos.locais(x["uf"], x["municipio"], sessao.year) | prazos.locais(x["uf"], x["municipio"], hoje.year)
+        uteis = prazos.uteis_entre(hoje, sessao.date(), locais)
         decisao, motivo = _decidir(itens, uteis)
         lido = c.execute("select * from leituras where compra=?", (x["id"],)).fetchone()
         pags = [tuple(t) for t in c.execute("select arquivo,pagina,texto from textos where compra=?", (x["id"],))]
         exig = edital.ler(pags) if pags else []
-        perg = prazos.limite_perguntas(sessao.date())
+        perg = prazos.limite_perguntas(sessao.date(), locais)
         uteis_itens = [i for i in itens if i["situacao"] != "fora"]
         saida.append(dict(
             id=x["id"], orgao=x["orgao"], unidade=x["unidade"], municipio=x["municipio"], uf=x["uf"],
             modalidade=x["modalidade"], numero=x["numero"], objeto=" ".join(x["objeto"].split()), srp=bool(x["srp"]),
             sessao=x["encerra"], uteis=uteis, perguntas=perg.isoformat(), perguntas_abertas=perg >= hoje,
+            feriados=sorted(d.isoformat() for d in locais),
             valor=x["valor"], link=link(x), origem=x["link_origem"], decisao=decisao, motivo=motivo, itens=itens,
             potencial=sum(i["total"] or 0 for i in uteis_itens), exigencias=exig,
             leitura="lido" if pags else ("não lido" if lido is None else "sem texto"),
