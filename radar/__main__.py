@@ -201,6 +201,8 @@ def main(argv=None):
             q.add_argument("--dias", type=int, default=120)
         if n in ("analise", "proposta"):
             q.add_argument("edital", nargs="?", help="número de controle ou link do PNCP")
+        if n == "analise":
+            q.add_argument("--nota", action="append", help="ponto de atenção que você achou no edital; sai no começo da análise. Pode repetir")
         if n in ("atualizar", "historico"):
             q.add_argument("--limite", type=int, help="segundos máximos; o que faltar fica para a próxima vez")
     q = s.add_parser("ficha", help="cria a ficha em Excel para a empresa preencher")
@@ -278,7 +280,7 @@ def main(argv=None):
                 print("  Atenção,", x)
             print("Confira o que está em amarelo. Se o edital tiver modelo de proposta, use o dele.")
             return 0
-        for f in saida.pacote(cl, e, c=c):
+        for f in saida.pacote(cl, {**e, "notas": a.nota or []}, c=c):
             print("Criado:", f)
         print(f"Preencha as células amarelas da planilha e depois rode: {RODE} proposta {cl.slug} {e['id']}")
         return 0

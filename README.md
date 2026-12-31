@@ -102,6 +102,8 @@ Para gerar a análise e a planilha de lance de um edital, use o número que apar
 python -m radar analise https://pncp.gov.br/app/editais/28606630000123/2026/135
 ```
 
+Achou no edital algo que a empresa precisa saber antes? Acrescente `--nota "A luva precisa ter 25 cm"`, quantas vezes quiser. As notas saem em destaque no começo da análise. Para mandar a alguém, abra a análise e salve em PDF pelo navegador.
+
 Na `lance.xlsx`, preencha as células amarelas: impostos, frete, custo, lance, marca e registro na Anvisa. Rodar a análise de novo não apaga o que foi preenchido; a versão nova sai como `lance-novo.xlsx`. Depois, gere a minuta da proposta em Word:
 
 ```bash

@@ -332,6 +332,13 @@ def test_analise_do_cliente_marca_que_nao_e_painel(tmp_path):
     assert "custo" not in json.dumps(d) and d["margem"] is None and "motivo" not in json.dumps(d)
 
 
+def test_ponto_de_atencao_vai_para_a_analise(tmp_path):
+    cl = perfil()
+    _, es = montar([item()], cl)
+    t = saida.pacote(cl, {**es[0], "notas": ["Pede luva de 25 cm."]}, tmp_path)[0].read_text(encoding="utf-8")
+    assert json.loads(t.split('type="application/json">')[1].split("</script>")[0])["editais"][0]["notas"] == ["Pede luva de 25 cm."]
+
+
 @pytest.mark.parametrize("texto,estado,valor", [
     ("5.5.1. A HU Brasil exigirá amostra para avaliação técnica. 5.5.1.1. A amostra não será exigida nas seguintes hipóteses: a) quando o catálogo bastar.", "exige", None),
     ("4.6.1. Se a marca já for conhecida, a apresentação de amostras poderá ser dispensada. 4.6.2. As amostras deverão ser entregues ao hospital, no prazo de 05 (cinco) dias úteis.", "exige", "05 dias úteis"),
