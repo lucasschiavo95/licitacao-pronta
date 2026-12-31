@@ -146,9 +146,11 @@ async function marcas(b, erros) {
   await g.locator("#l .abre").first().click(); const era = await t(); await g.locator(".pe").getByRole("button", { name: "Não interessa" }).click();
   ok(await g.locator("#l .e").count() === total - 1, "recusar não tirou da lista ao lado"); await g.getByRole("button", { name: "Desfazer" }).click(); ok(await g.locator("#l .e").count() === total, "Desfazer não trouxe de volta");
   ok(await g.locator("#l .fil").evaluateAll(x => x.every(f => f.scrollWidth <= f.clientWidth + 1)), "os filtros ficaram cortados");
-  const passo = await g.locator("main .linha li > b").allInnerTexts(); ok(new Set(passo).size === passo.length && passo.some(x => /^Cadastre a proposta/.test(x)), "os passos não dizem o que fazer");
+  const passo = await g.locator("main .linha li > b").allInnerTexts(); ok(new Set(passo).size === passo.length && passo.some(x => /^Cadastre a proposta/.test(x)), "os passos não dizem o que fazer"); ok((await g.locator("main .oq").innerText()).length > 2, "o edital aberto não diz o produto");
   await g.locator("nav button").nth(1).click(); const q1 = g.locator(".rs input").first();
   if (await q1.count()) { ok(!/Salvo/.test(await g.locator(".salvo").innerText()), "disse salvo antes de digitar"); await q1.fill("7"); await q1.blur(); ok(await q1.inputValue() === "7,00" && /Salvo/.test(await g.locator(".salvo").innerText()), "o custo digitado não mostrou que foi salvo"); }
+  await g.locator("nav button").nth(2).click(); const tira = await g.locator(".docs .tira:visible").evaluateAll(x => x.map(a => [a.textContent, a.href]));
+  ok(tira.length > 0 && tira.every(([t, u]) => /^(Tirar|Ver|Pedir) /.test(t) && /^https:\/\/[^/]+\.(gov|jus)\.br\//.test(u)), "onde tirar os documentos: " + JSON.stringify(tira)); ok(await g.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "documentos rolam de lado"); await g.goBack();
   await g.goBack(); ok(await g.locator("main h1").count() === 1, "voltar deixou a tela vazia");
   await g.setViewportSize({ width: 800, height: 768 }); await g.waitForFunction(() => !document.body.classList.contains("dupla")); ok(await g.locator("#l .e").count() === 0, "a lista ficou duplicada na tela estreita");
   if (analise) {
