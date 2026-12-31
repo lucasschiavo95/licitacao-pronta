@@ -103,12 +103,15 @@ def _decidir(itens, uteis):
     return DESCARTAR, itens[0]["motivo"] if len(motivos) == 1 else "Nenhum item cabe na margem mínima."
 
 
-def analisar(c, cliente, agora=None):
+def analisar(c, cliente, agora=None, passados=0):
+    """Editais abertos que combinam com o cliente. Com passados=N, traz só os que tiveram sessão nos últimos N dias."""
     agora = agora or datetime.now(timezone(timedelta(hours=-3))).replace(tzinfo=None)  # hora do PNCP
     base, tentativas, hoje, saida = precos.base(c, cliente), _tentativas(c, cliente), agora.date(), []
     marcas = ",".join("?" * len(cliente.ufs))
-    for x in c.execute(f"""select * from compras where situacao=1 and encerra>? and uf in ({marcas})
-            order by encerra""", (agora.isoformat(timespec="seconds"), *cliente.ufs)).fetchall():
+    ja = agora.isoformat(timespec="seconds")
+    de, ate = ((agora - timedelta(days=passados)).isoformat(timespec="seconds"), ja) if passados else (ja, "9999")
+    for x in c.execute(f"""select * from compras where situacao=1 and encerra>? and encerra<=? and uf in ({marcas})
+            order by encerra""", (de, ate, *cliente.ufs)).fetchall():
         if normalizar(x["municipio"]) in cliente.ignorar:
             continue
         itens = [i for i in (_item(i, cliente, base, x["id"]) for i in

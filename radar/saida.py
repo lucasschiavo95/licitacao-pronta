@@ -10,7 +10,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.worksheet.properties import PageSetupProperties
 
-from . import banco, prazos
+from . import analise, banco, prazos
 
 BRASILIA = timezone(timedelta(hours=-3))
 MODELO = Path(__file__).with_name("modelo.html")
@@ -40,6 +40,8 @@ def painel(cl, es, c=None, pasta="saida"):
     d.mkdir(parents=True, exist_ok=True)
     n = {}
     if c is not None:
+        # quem marcou "Vou disputar" ainda precisa do edital depois da sessão; os outros a página esconde
+        es = es + analise.analisar(c, cl, agora(), passados=60)
         m = ",".join("?" * len(cl.ufs))
         n["abertos"] = c.execute(f"select count(*) from compras where situacao=1 and encerra>? and uf in ({m})",
                                  (agora().isoformat(timespec="seconds"), *cl.ufs)).fetchone()[0]

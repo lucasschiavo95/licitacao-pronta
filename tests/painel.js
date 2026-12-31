@@ -60,7 +60,7 @@ async function marcas(b, erros) {
   await abreEdital(s, 0); await marca(s, "Vou disputar"); await s.getByRole("button", { name: /^Desfazer: Leia/ }).click(); quer(await s.getByRole("button", { name: /^Já li/ }).count() === 1, "não desfez o passo"); await volta(s);
   // Documento da empresa: informado uma vez, vale em todos; o que vence antes da sessão é avisado
   await s.getByRole("button", { name: /^Documentos/ }).click();
-  const fed = s.locator("li", { has: s.locator("#doc-cnd_federal") }), sessoes = await s.evaluate(() => JSON.parse(document.getElementById("d").textContent).editais.map(e => e.sessao.slice(0, 10)).sort());
+  const fed = s.locator("li", { has: s.locator("#doc-cnd_federal") }), sessoes = await s.evaluate(() => JSON.parse(document.getElementById("d").textContent).editais.map(e => e.sessao.slice(0, 10)).filter(d => d >= new Date().toISOString().slice(0, 10)).sort()); // sem os que já passaram
   await fed.locator("#doc-cnd_federal").setChecked(true); await fed.locator("input[type=date]").fill("2098-01-01");
   const meio = sessoes[0]; await fed.locator("input[type=date]").fill(meio); await volta(s);
   for (let i = 0; i < n; i++) {
@@ -153,6 +153,13 @@ async function marcas(b, erros) {
   ok(tira.length > 0 && tira.every(([t, u]) => /^(Tirar|Ver|Pedir) /.test(t) && /^https:\/\/[^/]+\.(gov|jus)\.br\//.test(u)), "onde tirar os documentos: " + JSON.stringify(tira)); ok(await g.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "documentos rolam de lado"); await g.goBack();
   await g.goBack(); ok(await g.locator("main h1").count() === 1, "voltar deixou a tela vazia");
   await g.setViewportSize({ width: 800, height: 768 }); await g.waitForFunction(() => !document.body.classList.contains("dupla")); ok(await g.locator("#l .e").count() === 0, "a lista ficou duplicada na tela estreita");
+  // Dois dias depois da sessão: só fica o que foi marcado, e a pessoa diz se ganhou
+  const f = await aparelho(b, erros), prim = await f.locator(".e:has(.dia)").first().getAttribute("data-id"), sess = editais.find(e => e.id === prim)?.sessao || await f.evaluate(id => JSON.parse(document.getElementById("d").textContent).editais.find(e => e.id === id).sessao, prim);
+  await abreEdital(f, 0); await f.locator(".pe").getByRole("button", { name: "Vou disputar" }).click(); await f.clock.install({ time: new Date(new Date(sess + "-03:00").getTime() + 48 * 36e5) }); await f.reload();
+  const dep = async m => { if (!await f.locator(`.e[data-id="${prim}"]`).count()) await volta(f); const c = await f.locator(".e").first(); if (await c.getAttribute("data-id") !== prim || !m.test(await c.innerText())) erros.push("depois da sessão: " + m); };
+  await dep(/Já aconteceu/); const resto = await f.evaluate(id => { const t = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10), ds = JSON.parse(document.getElementById("d").textContent).editais; return [...document.querySelectorAll(".e")].filter(c => c.dataset.id !== id && ds.find(e => e.id === c.dataset.id).sessao.slice(0, 10) < t).length; }, prim); if (resto) erros.push("depois da sessão: sobrou edital que ninguém disputou");
+  await abreEdital(f, 0); await f.getByRole("button", { name: "Ganhei", exact: true }).click(); if (!/Envie proposta e documentos/.test(await f.locator(".linha .prox").innerText())) erros.push("ganhou e não diz o próximo passo"); await dep(/Você ganhou/);
+  await abreEdital(f, 0); await f.getByRole("button", { name: /^Desfazer: Você/ }).click(); await f.getByRole("button", { name: "Não ganhei" }).click(); if (!/Não ganhou/.test(await f.locator(".cabe_ .tag").innerText())) erros.push("a etiqueta não mudou para Não ganhou");
   if (analise) {
     await p.goto("file://" + analise);
     const t = await p.locator("body").innerText();

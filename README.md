@@ -33,7 +33,7 @@ O LibreOffice é opcional. Com ele instalado, a ferramenta também lê editais e
 - **Custos:** cada produto mostra até quanto vale a pena pagar por ele, pelo teto e pelo preço do mercado. Digite quanto a empresa paga por unidade, ou o preço da caixa e quantas unidades vêm nela. O painel salva sozinho e a sugestão muda na hora. Sem o custo, o painel usa as vendas anteriores da empresa para apontar os editais que **parecem caber**.
 - **Documentos:** marque uma vez o que a empresa já tem e até quando vale. O painel avisa, em cada edital, o que vence antes da sessão.
 
-Em cada edital, marque **Vou disputar** ou **Não interessa**. O primeiro vai para o começo da lista, com o próximo passo à vista; o segundo sai dela e fica em um filtro próprio, de onde pode voltar. Tudo o que você digita ou marca fica no navegador daquele aparelho. A rotina diária e o aviso do GitHub não veem esses dados: para eles, ponha custos e documentos na ficha.
+Em cada edital, marque **Vou disputar** ou **Não interessa**. O primeiro vai para o começo da lista, com o próximo passo à vista; o segundo sai dela e fica em um filtro próprio, de onde pode voltar. Depois da sessão, o edital marcado continua no painel por 60 dias: diga se ganhou e ele mostra o que vem em seguida. Tudo o que você digita ou marca fica no navegador daquele aparelho. A rotina diária e o aviso do GitHub não veem esses dados: para eles, ponha custos e documentos na ficha.
 
 Os dias que faltam são recalculados quando o painel é aberto. Os editais, só quando ele é atualizado.
 

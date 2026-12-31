@@ -1,7 +1,7 @@
 import io
 import json
 import zipfile
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import pytest
 from openpyxl import load_workbook
@@ -330,6 +330,17 @@ def test_analise_do_cliente_marca_que_nao_e_painel(tmp_path):
     d = json.loads(t.split('type="application/json">')[1].split("</script>")[0])
     assert d["painel"] is False
     assert "custo" not in json.dumps(d) and d["margem"] is None and "motivo" not in json.dumps(d)
+
+
+def test_edital_continua_no_painel_depois_da_sessao(tmp_path, monkeypatch):
+    c, _ = montar([item()])
+    s = datetime.fromisoformat(c.execute("select encerra from compras").fetchone()[0])
+    for depois, abertos, passados in ((timedelta(days=-1), 1, 0), (timedelta(hours=2), 0, 1), (timedelta(days=61), 0, 0)):
+        monkeypatch.setattr(saida, "agora", lambda: s + depois)
+        es = analise.analisar(c, perfil(), s + depois)
+        t = saida.painel(perfil(), es, c, tmp_path).read_text(encoding="utf-8")
+        d = json.loads(t.split('type="application/json">')[1].split("</script>")[0])
+        assert (len(es), len(d["editais"])) == (abertos, abertos + passados)
 
 
 def test_ponto_de_atencao_vai_para_a_analise(tmp_path):
